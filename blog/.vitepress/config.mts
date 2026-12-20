@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'vitepress'
+import { defineConfig } from 'vitepress'
 
 // GitHub Actions 中构建时使用仓库子路径（项目站点）；本地开发与自定义域名使用根路径
 // base 自动取自 CI 环境变量 GITHUB_REPOSITORY（值为 owner/repo），
@@ -57,6 +57,7 @@ export default defineConfig({
           text: '文章',
           items: [
             { text: '全部文章', link: '/posts/' },
+            { text: '一键发布test', link: '/posts/test' },
             { text: 'Hello World：博客开篇', link: '/posts/hello-world' },
             { text: '夜间阅读：赛博朋克霓虹风配色实践', link: '/posts/dark-tech-night' },
             { text: '样式与写作说明书', link: '/posts/style-guide' },
