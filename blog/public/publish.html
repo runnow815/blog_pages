@@ -164,6 +164,14 @@
   .md code{font-family:var(--mono);font-size:.9em;color:var(--neon-green);background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.25);border-radius:4px;padding:1px 5px}
   .md pre{background:#0d0620;border:1px solid rgba(0,229,255,.3);border-radius:8px;padding:12px 14px;overflow:auto;box-shadow:0 0 12px rgba(0,229,255,.12)}
   .md pre code{background:none;border:none;padding:0;color:#e6dcff;font-size:12.5px;line-height:1.65}
+  .md pre code .tok-kw{color:#ff6fb5}
+  .md pre code .tok-str{color:#7dff6b}
+  .md pre code .tok-com{color:#7a6a99;font-style:italic}
+  .md pre code .tok-num{color:#ffe600}
+  .md pre code .tok-fn,.md pre code .tok-type{color:#00e5ff}
+  .md pre code .tok-attr{color:#d8a8ff}
+  .md pre code .tok-tag{color:#ff6fb5}
+  .md pre code .tok-meta{color:#b537f2}
   .md blockquote{margin:.8em 0;padding:6px 14px;border-left:3px solid var(--neon-purple);background:rgba(181,55,242,.08);color:var(--text-2)}
   .md ul,.md ol{margin:.6em 0;padding-left:1.6em}
   .md li{margin:.25em 0}
@@ -455,6 +463,212 @@
   function isTableStart(lines, i) {
     return lines[i].indexOf('|') !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1]);
   }
+  // ===== 轻量代码高亮（零依赖，仅预览用；正式文章页由 Shiki 高亮）=====
+  function hlSpan(cls, text) { return '<span class="tok-' + cls + '">' + esc(text) + '</span>'; }
+  function kwSet(list) {
+    var o = {};
+    list.split(' ').forEach(function (w) { o[w] = 1; });
+    return o;
+  }
+  var LANG_KW = {
+    java: kwSet('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record sealed permits yield true false null'),
+    js: kwSet('async await break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new of return static super switch this throw try typeof var void while with yield true false null undefined'),
+    ts: kwSet('abstract any as asserts async await boolean break case catch class const constructor continue declare default delete do else enum export extends false finally for from function get if implements import in instanceof interface is keyof let module namespace never new null number object of private protected public readonly return satisfies set static string super switch symbol this throw true try type typeof undefined unique unknown var void while yield'),
+    c: kwSet('auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while bool class public private protected virtual override namespace template typename using new delete try catch throw nullptr true false func package import go defer range map chan interface type nil fn let mut pub impl trait struct match use mod crate self Self unsafe where loop'),
+    py: kwSet('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case'),
+    sh: kwSet('if then elif else fi for while until do done case esac function in select time echo export local readonly declare set unset cd exit return source alias sudo'),
+    sql: kwSet('select from where and or not insert into values update set delete create table alter drop index join left right inner outer on as group by order having limit offset distinct union all null is in like between exists case when then else end primary key foreign references default constraint'),
+    json: kwSet('true false null'),
+    yaml: kwSet('true false null yes no on off')
+  };
+  function langFamily(l) {
+    l = String(l || '').toLowerCase();
+    if (!l) return 'text';
+    if (/^(js|javascript|jsx|mjs|cjs)$/.test(l)) return 'js';
+    if (/^(ts|typescript|tsx)$/.test(l)) return 'ts';
+    if (/^(java|kotlin|kt|groovy|gradle)$/.test(l)) return 'java';
+    if (/^(c|cpp|c\+\+|cc|h|hpp|cs|csharp|go|golang|rust|rs|swift|dart|php|scala)$/.test(l)) return 'c';
+    if (/^(py|python)$/.test(l)) return 'py';
+    if (/^(sh|bash|shell|zsh|console|powershell|ps1|bat|cmd)$/.test(l)) return 'sh';
+    if (/^(sql|mysql|postgres|postgresql)$/.test(l)) return 'sql';
+    if (/^(json|jsonc|json5)$/.test(l)) return 'json';
+    if (/^(html|htm|xml|svg|vue|xhtml)$/.test(l)) return 'html';
+    if (/^(css|scss|sass|less)$/.test(l)) return 'css';
+    if (/^(yaml|yml)$/.test(l)) return 'yaml';
+    return 'text';
+  }
+  function highlightCodeLike(code, family) {
+    var kw = LANG_KW[family] || {};
+    var lineCom = (family === 'py' || family === 'sh' || family === 'yaml') ? '#' : (family === 'sql' ? '--' : '//');
+    var blockCom = !(family === 'py' || family === 'sh' || family === 'yaml' || family === 'sql');
+    var quotes = family === 'sh' ? '"\'' : (family === 'sql' ? "'\"" : (family === 'js' || family === 'ts' ? '"\'`' : '"\''));
+    var out = '', i = 0, n = code.length;
+    while (i < n) {
+      var c = code[i];
+      if (blockCom && c === '/' && code[i + 1] === '*') {
+        var e = code.indexOf('*/', i + 2); e = e < 0 ? n : e + 2;
+        out += hlSpan('com', code.slice(i, e)); i = e; continue;
+      }
+      if (code.substr(i, lineCom.length) === lineCom) {
+        var le = code.indexOf('\n', i); le = le < 0 ? n : le;
+        out += hlSpan('com', code.slice(i, le)); i = le; continue;
+      }
+      if (family === 'py' && (code.substr(i, 3) === '"""' || code.substr(i, 3) === "'''")) {
+        var q3 = code.substr(i, 3);
+        var e3 = code.indexOf(q3, i + 3); e3 = e3 < 0 ? n : e3 + 3;
+        out += hlSpan('str', code.slice(i, e3)); i = e3; continue;
+      }
+      if (quotes.indexOf(c) !== -1) {
+        var j = i + 1;
+        while (j < n && code[j] !== c) { if (code[j] === '\\') j++; j++; }
+        j = Math.min(n, j + 1);
+        out += hlSpan('str', code.slice(i, j)); i = j; continue;
+      }
+      if (/[0-9]/.test(c)) {
+        var mn = code.slice(i).match(/^(?:0[xX][0-9a-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)[fFdDlLuU]*/);
+        if (mn) { out += hlSpan('num', mn[0]); i += mn[0].length; continue; }
+      }
+      if (/[A-Za-z_$]/.test(c)) {
+        var w = code.slice(i).match(/^[A-Za-z_$][\w$]*/)[0];
+        if (kw[w] || (family === 'sql' && kw[w.toLowerCase()])) out += hlSpan('kw', w);
+        else if (family !== 'sql' && /^\s*\(/.test(code.slice(i + w.length))) out += hlSpan('fn', w);
+        else if ((family === 'java' || family === 'c') && /^[A-Z]/.test(w)) out += hlSpan('type', w);
+        else out += esc(w);
+        i += w.length; continue;
+      }
+      if (c === '@' && family === 'java' && /[A-Za-z_$]/.test(code[i + 1] || '')) {
+        var w2 = code.slice(i + 1).match(/^[A-Za-z_$][\w$]*/)[0];
+        out += hlSpan('meta', '@' + w2); i += 1 + w2.length; continue;
+      }
+      out += esc(c); i++;
+    }
+    return out;
+  }
+  function highlightCSS(code) {
+    var out = '', i = 0, n = code.length;
+    while (i < n) {
+      var c = code[i];
+      if (c === '/' && code[i + 1] === '*') {
+        var e = code.indexOf('*/', i + 2); e = e < 0 ? n : e + 2;
+        out += hlSpan('com', code.slice(i, e)); i = e; continue;
+      }
+      if (c === '"' || c === "'") {
+        var j = i + 1;
+        while (j < n && code[j] !== c) { if (code[j] === '\\') j++; j++; }
+        j = Math.min(n, j + 1);
+        out += hlSpan('str', code.slice(i, j)); i = j; continue;
+      }
+      if (c === '@') {
+        var ma = code.slice(i).match(/^@[A-Za-z-]+/);
+        if (ma) { out += hlSpan('kw', ma[0]); i += ma[0].length; continue; }
+      }
+      if (c === '#') {
+        var mh = code.slice(i).match(/^#[0-9a-fA-F]{3,8}\b/);
+        if (mh) { out += hlSpan('num', mh[0]); i += mh[0].length; continue; }
+      }
+      if (/[0-9]/.test(c)) {
+        var mn = code.slice(i).match(/^\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|s|ms|deg|fr|ch)?/);
+        if (mn) { out += hlSpan('num', mn[0]); i += mn[0].length; continue; }
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        var mw = code.slice(i).match(/^[A-Za-z_][\w-]*/);
+        if (mw) {
+          var w = mw[0], rest = code.slice(i + w.length);
+          if (/^\s*:(?!:)/.test(rest)) out += hlSpan('attr', w);
+          else if (/^\s*\(/.test(rest)) out += hlSpan('fn', w);
+          else out += esc(w);
+          i += w.length; continue;
+        }
+      }
+      out += esc(c); i++;
+    }
+    return out;
+  }
+  function highlightJSON(code) {
+    var out = '', i = 0, n = code.length;
+    while (i < n) {
+      var c = code[i];
+      if (c === '"') {
+        var j = i + 1;
+        while (j < n && code[j] !== '"') { if (code[j] === '\\') j++; j++; }
+        j = Math.min(n, j + 1);
+        var str = code.slice(i, j);
+        out += /^\s*:/.test(code.slice(j)) ? hlSpan('attr', str) : hlSpan('str', str);
+        i = j; continue;
+      }
+      if (/[-0-9]/.test(c)) {
+        var mn = code.slice(i).match(/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/);
+        if (mn) { out += hlSpan('num', mn[0]); i += mn[0].length; continue; }
+      }
+      if (/[A-Za-z]/.test(c)) {
+        var mw = code.slice(i).match(/^[A-Za-z]+/)[0];
+        out += LANG_KW.json[mw] ? hlSpan('kw', mw) : esc(mw);
+        i += mw.length; continue;
+      }
+      out += esc(c); i++;
+    }
+    return out;
+  }
+  function highlightTag(tag) {
+    var m = tag.match(/^(<\/?)([A-Za-z][\w:-]*)([\s\S]*?)(\/?>)$/);
+    if (!m) return esc(tag);
+    var out = esc(m[1]) + hlSpan('tag', m[2]);
+    var rest = m[3], i = 0, n = rest.length;
+    while (i < n) {
+      var c = rest[i];
+      if (/\s/.test(c) || c === '=') { out += esc(c); i++; continue; }
+      if (c === '"' || c === "'") {
+        var j = i + 1;
+        while (j < n && rest[j] !== c) j++;
+        j = Math.min(n, j + 1);
+        out += hlSpan('str', rest.slice(i, j)); i = j; continue;
+      }
+      if (/[A-Za-z_:@]/.test(c)) {
+        var mw = rest.slice(i).match(/^[A-Za-z_:@][\w:.-]*/);
+        if (mw) {
+          var w = mw[0];
+          out += /^\s*=/.test(rest.slice(i + w.length)) ? hlSpan('attr', w) : esc(w);
+          i += w.length; continue;
+        }
+      }
+      var mn = rest.slice(i).match(/^-?\d+(?:\.\d+)?/);
+      if (mn) { out += hlSpan('num', mn[0]); i += mn[0].length; continue; }
+      out += esc(c); i++;
+    }
+    return out + esc(m[4]);
+  }
+  function highlightHTML(code) {
+    var out = '', i = 0, n = code.length;
+    while (i < n) {
+      if (code.substr(i, 4) === '<!--') {
+        var e = code.indexOf('-->', i + 4); e = e < 0 ? n : e + 3;
+        out += hlSpan('com', code.slice(i, e)); i = e; continue;
+      }
+      if (code[i] === '<' && /[A-Za-z/!]/.test(code[i + 1] || '')) {
+        var j = i + 1, q = '';
+        while (j < n) {
+          var ch = code[j];
+          if (q) { if (ch === q) q = ''; }
+          else if (ch === '"' || ch === "'") q = ch;
+          else if (ch === '>') { j++; break; }
+          j++;
+        }
+        j = Math.min(n, j);
+        out += highlightTag(code.slice(i, j)); i = j; continue;
+      }
+      out += esc(code[i]); i++;
+    }
+    return out;
+  }
+  function highlightCode(code, lang) {
+    var family = langFamily(lang);
+    if (family === 'text') return esc(code);
+    if (family === 'html') return highlightHTML(code);
+    if (family === 'css') return highlightCSS(code);
+    if (family === 'json') return highlightJSON(code);
+    return highlightCodeLike(code, family);
+  }
+
   function renderMarkdown(src) {
     var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
     var html = '';
@@ -469,7 +683,8 @@
         i++;
         while (i < lines.length && !/^```/.test(lines[i])) { code.push(lines[i]); i++; }
         i++; // 跳过结束围栏
-        html += '<pre' + (lang ? ' data-lang="' + esc(lang) + '"' : '') + '><code>' + esc(code.join('\n')) + '</code></pre>';
+        var rawCode = code.join('\n');
+        html += '<pre' + (lang ? ' data-lang="' + esc(lang) + '"' : '') + '><code>' + highlightCode(rawCode, lang) + '</code></pre>';
         continue;
       }
 
