@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>发布文章 · runnow815.dev</title>
+<style>
+  :root{
+    --bg:#06010f; --bg-alt:#0a0418; --bg-soft:#120826; --bg-elv:#1a0d33;
+    --text-1:#f8f3ff; --text-2:#d3c2f5; --text-3:#9a86c4;
+    --neon-pink:#ff2d95; --neon-blue:#00e5ff; --neon-green:#39ff14;
+    --neon-purple:#b537f2; --neon-yellow:#ffe600;
+    --border:rgba(181,55,242,.28);
+    --mono:ui-monospace,"Cascadia Code",Consolas,"JetBrains Mono",monospace;
+    --sans:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(1100px 500px at 10% -10%, rgba(255,45,149,.16), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(0,229,255,.12), transparent 55%),
+      var(--bg);
+    color:var(--text-1); font-family:var(--sans); font-size:14px;
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+  ::selection{background:rgba(255,45,149,.35)}
+  button,input,textarea{font-family:inherit;font-size:14px;color:inherit}
+
+  /* 顶栏 */
+  header.top{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:12px 20px;border-bottom:1px solid var(--border);
+    background:rgba(10,4,24,.82);backdrop-filter:blur(8px);
+    position:sticky;top:0;z-index:20;
+  }
+  .brand{font-weight:800;font-size:17px;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+  .brand i{
+    width:10px;height:10px;border-radius:50%;background:var(--neon-pink);
+    box-shadow:0 0 10px var(--neon-pink),0 0 22px rgba(255,45,149,.7);display:inline-block;
+  }
+  .brand span{background:linear-gradient(90deg,var(--neon-pink),var(--neon-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .top .spacer{flex:1}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;
+    border:1px solid var(--border);background:var(--bg-soft);color:var(--text-2);font-size:12.5px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#666;flex:none}
+  .dot.ok{background:var(--neon-green);box-shadow:0 0 8px var(--neon-green)}
+  .dot.warn{background:var(--neon-yellow);box-shadow:0 0 8px var(--neon-yellow)}
+  .dot.bad{background:var(--neon-pink);box-shadow:0 0 8px var(--neon-pink)}
+
+  .btn{
+    cursor:pointer;border-radius:8px;padding:8px 16px;border:1px solid var(--border);
+    background:var(--bg-soft);color:var(--text-1);transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--neon-blue);box-shadow:0 0 12px rgba(0,229,255,.25)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .btn.ghost{background:transparent;color:var(--text-2)}
+  .btn.publish{
+    background:linear-gradient(90deg,#ff2d95,#b537f2);border:none;font-weight:700;letter-spacing:1px;
+    box-shadow:0 0 14px rgba(255,45,149,.45),0 0 34px rgba(181,55,242,.3);padding:10px 24px;
+  }
+  .btn.publish:hover:not(:disabled){filter:brightness(1.12)}
+  .btn.small{padding:5px 10px;font-size:12.5px}
+
+  /* token 面板 */
+  .token-panel{
+    display:none;padding:14px 20px;border-bottom:1px solid var(--border);
+    background:rgba(18,8,38,.9);
+  }
+  .token-panel.open{display:block}
+  .token-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .token-row input{
+    flex:1;min-width:260px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg);outline:none;font-family:var(--mono);font-size:12.5px;
+  }
+  .token-row input:focus{border-color:var(--neon-blue);box-shadow:0 0 10px rgba(0,229,255,.2)}
+  .hint{color:var(--text-3);font-size:12px;line-height:1.7;margin-top:8px}
+  .hint code{font-family:var(--mono);color:var(--neon-green)}
+  .hint a{color:var(--neon-blue)}
+
+  /* 主区 */
+  main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;min-height:0}
+  @media (max-width:960px){ main{grid-template-columns:1fr} .pane.preview{border-left:none;border-top:1px solid var(--border)} }
+  .pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .pane.editor{padding:16px 20px 20px}
+  .pane.preview{border-left:1px solid var(--border);background:rgba(10,4,24,.55);padding:16px 20px 20px}
+  .pane-title{
+    display:flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:2px;color:var(--text-3);
+    text-transform:uppercase;margin:0 0 10px;font-weight:700;
+  }
+  .pane-title::before{content:"";width:14px;height:2px;background:var(--neon-pink);box-shadow:0 0 6px var(--neon-pink)}
+
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  @media (max-width:640px){ .meta{grid-template-columns:1fr} }
+  .field label{display:block;font-size:12px;color:var(--text-3);margin-bottom:4px}
+  .field input{
+    width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg-alt);outline:none;transition:.15s;
+  }
+  .field input:focus{border-color:var(--neon-blue);box-shadow:0 0 10px rgba(0,229,255,.18)}
+  .field input.invalid{border-color:var(--neon-pink);box-shadow:0 0 10px rgba(255,45,149,.25)}
+  .slug-wrap{display:flex;align-items:center;gap:0}
+  .slug-prefix{color:var(--text-3);font-family:var(--mono);font-size:12.5px;padding:8px 0 8px 11px;border:1px solid var(--border);border-right:none;border-radius:8px 0 0 8px;background:var(--bg-soft);white-space:nowrap}
+  .slug-wrap input{border-radius:0 8px 8px 0;font-family:var(--mono);font-size:12.5px}
+  .slug-wrap input:focus{border-color:var(--neon-blue)}
+
+  textarea#body{
+    width:100%;flex:1;min-height:46vh;resize:vertical;padding:12px 14px;border-radius:10px;
+    border:1px solid var(--border);background:var(--bg-alt);outline:none;
+    font-family:var(--mono);font-size:13.5px;line-height:1.75;color:var(--text-1);
+    transition:.15s;tab-size:2;
+  }
+  textarea#body:focus{border-color:var(--neon-pink);box-shadow:0 0 14px rgba(255,45,149,.2)}
+
+  /* 发布栏 */
+  .publish-bar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-top:12px;
+  }
+  .publish-bar .save-state{font-size:12px;color:var(--text-3)}
+
+  /* 进度面板 */
+  .progress{
+    margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-soft);
+    padding:12px 14px;display:none;
+  }
+  .progress.show{display:block}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+  .steps li{display:flex;gap:8px;align-items:flex-start;color:var(--text-3)}
+  .steps li .ico{width:16px;text-align:center;flex:none;font-family:var(--mono)}
+  .steps li.run{color:var(--neon-blue)}
+  .steps li.ok{color:var(--neon-green)}
+  .steps li.fail{color:var(--neon-pink)}
+  .progress .msg{margin-top:10px;font-size:12.5px;color:var(--text-2);line-height:1.7;word-break:break-word}
+  .progress .msg a{color:var(--neon-blue)}
+  .progress .msg .ok{color:var(--neon-green)}
+  .progress .msg .bad{color:var(--neon-pink)}
+
+  /* 预览区 */
+  .preview-body{flex:1;min-height:0;overflow:auto;padding-right:4px}
+  .md{line-height:1.8;font-size:14.5px;color:var(--text-1);word-wrap:break-word}
+  .md h1,.md h2,.md h3,.md h4{line-height:1.35;margin:1.1em 0 .5em}
+  .md h1{font-size:1.7em;color:var(--neon-pink);text-shadow:0 0 14px rgba(255,45,149,.45);border-bottom:1px solid var(--border);padding-bottom:.3em}
+  .md h2{font-size:1.35em;color:var(--neon-blue);text-shadow:0 0 12px rgba(0,229,255,.35)}
+  .md h3{font-size:1.15em;color:var(--text-1)}
+  .md p{margin:.7em 0}
+  .md a{color:var(--neon-blue)}
+  .md code{font-family:var(--mono);font-size:.9em;color:var(--neon-green);background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.25);border-radius:4px;padding:1px 5px}
+  .md pre{background:#0d0620;border:1px solid rgba(0,229,255,.3);border-radius:8px;padding:12px 14px;overflow:auto;box-shadow:0 0 12px rgba(0,229,255,.12)}
+  .md pre code{background:none;border:none;padding:0;color:#e6dcff;font-size:12.5px;line-height:1.65}
+  .md blockquote{margin:.8em 0;padding:6px 14px;border-left:3px solid var(--neon-purple);background:rgba(181,55,242,.08);color:var(--text-2)}
+  .md ul,.md ol{margin:.6em 0;padding-left:1.6em}
+  .md li{margin:.25em 0}
+  .md hr{border:none;border-top:1px dashed var(--border);margin:1.2em 0}
+  .md table{border-collapse:collapse;margin:.8em 0;width:100%;font-size:13px}
+  .md th,.md td{border:1px solid var(--border);padding:6px 10px;text-align:left}
+  .md th{background:var(--bg-elv);color:var(--neon-blue)}
+  .md img{max-width:100%;border-radius:8px}
+  .md .vp-container{margin:.8em 0;padding:8px 12px;border:1px solid rgba(0,229,255,.35);border-left:3px solid var(--neon-blue);border-radius:6px;background:rgba(0,229,255,.06);color:var(--text-2);font-size:13px}
+  .md .vp-more{color:var(--text-3);font-size:12px;text-align:center;letter-spacing:1px;margin:1em 0;user-select:none}
+  .preview-empty{color:var(--text-3);font-size:13px;padding:20px 0}
+
+  footer.tip{padding:8px 20px;border-top:1px solid var(--border);color:var(--text-3);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;background:rgba(10,4,24,.7)}
+  footer.tip code{font-family:var(--mono);color:var(--neon-green)}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:var(--bg-elv);border:1px solid var(--neon-pink);color:var(--text-1);
+    padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;
+    box-shadow:0 0 18px rgba(255,45,149,.35);max-width:90vw;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><i></i><span>runnow815.dev</span>&nbsp;· 发布文章</div>
+  <div class="spacer"></div>
+  <span class="pill" id="tokenPill"><span class="dot" id="tokenDot"></span><span id="tokenText">未配置 Token</span></span>
+  <button class="btn ghost small" id="toggleToken" type="button">Token 设置</button>
+  <a class="btn ghost small" href="https://runnow815.github.io/blog_pages/posts/" target="_blank" rel="noreferrer" style="text-decoration:none">查看文章</a>
+</header>
+
+<section class="token-panel" id="tokenPanel">
+  <div class="token-row">
+    <input id="tokenInput" type="password" spellcheck="false" autocomplete="off"
+           placeholder="粘贴 Fine-grained PAT（github_pat_ 开头），仅存在本浏览器 localStorage">
+    <button class="btn small" id="saveToken" type="button">保存 Token</button>
+    <button class="btn ghost small" id="clearToken" type="button">清除 Token</button>
+  </div>
+  <div class="hint">
+    Token 只保存在这台浏览器（<code>localStorage</code>），不会进代码、不会上传别处。需要权限：仅 <code>runnow815/blog_pages</code> 的 <b>Contents: Read and write</b>。
+    失效或想作废：到 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noreferrer">GitHub Token 设置</a> 里 Delete，再回来换新。
+  </div>
+</section>
+
+<main>
+  <!-- 编辑区 -->
+  <section class="pane editor">
+    <h2 class="pane-title">编辑</h2>
+
+    <div class="meta">
+      <div class="field">
+        <label for="title">文章标题</label>
+        <input id="title" type="text" placeholder="例：Spring Boot 优雅停机实践">
+      </div>
+      <div class="field">
+        <label for="date">日期</label>
+        <input id="date" type="date">
+      </div>
+      <div class="field">
+        <label for="slug">链接 slug（小写字母 / 数字 / 连字符）</label>
+        <div class="slug-wrap">
+          <span class="slug-prefix">/posts/</span>
+          <input id="slug" type="text" placeholder="spring-boot-graceful-shutdown" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="tags">标签（逗号分隔）</label>
+        <input id="tags" type="text" placeholder="Java, Spring, 随笔">
+      </div>
+    </div>
+
+    <textarea id="body" spellcheck="false" placeholder="开头一两句摘要，会显示在文章列表卡片上。
+
+<!-- more -->
+
+## 正文从这开始
+
+写 Markdown 就行。标题、**加粗**、`行内代码`、代码块、列表、引用、表格都支持预览。"></textarea>
+
+    <div class="publish-bar">
+      <button class="btn publish" id="publishBtn" type="button">一键发布</button>
+      <button class="btn ghost small" id="clearDraft" type="button">清空表单</button>
+      <span class="save-state" id="saveState">草稿自动保存在本浏览器</span>
+    </div>
+
+    <div class="progress" id="progress">
+      <ul class="steps" id="steps"></ul>
+      <div class="msg" id="progressMsg"></div>
+    </div>
+  </section>
+
+  <!-- 预览区 -->
+  <section class="pane preview">
+    <h2 class="pane-title">实时预览</h2>
+    <div class="preview-body">
+      <div class="md" id="preview"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="tip">
+  <span>发布链路：<code>git commit</code> → <code>main</code> → GitHub Actions → GitHub Pages（约 1–2 分钟）</span>
+  <span>插图路径：<code>blog/public/images/posts/</code>，正文写 <code>![说明](/images/posts/xxx.png)</code></span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 常量 =====
+  var OWNER = 'runnow815';
+  var REPO = 'blog_pages';
+  var BRANCH = 'main';
+  var SITE = 'https://runnow815.github.io/blog_pages';
+  var API = 'https://api.github.com';
+  var K_TOKEN = 'blog_pub_token';
+  var K_DRAFT = 'blog_pub_draft_v1';
+  var CONFIG_PATH = 'blog/.vitepress/config.mts';
+  var POSTS_DIR = 'blog/posts/';
+
+  // ===== 元素 =====
+  var $ = function (id) { return document.getElementById(id); };
+  var elTitle = $('title'), elSlug = $('slug'), elDate = $('date'), elTags = $('tags'), elBody = $('body');
+  var elPreview = $('preview');
+  var elTokenInput = $('tokenInput'), elTokenPanel = $('tokenPanel'), elTokenDot = $('tokenDot'), elTokenText = $('tokenText');
+  var elPublish = $('publishBtn'), elProgress = $('progress'), elSteps = $('steps'), elMsg = $('progressMsg');
+  var elSaveState = $('saveState'), elToast = $('toast');
+
+  // ===== 工具 =====
+  function toast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { elToast.classList.remove('show'); }, 2600);
+  }
+  function todayStr() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function getToken() { return localStorage.getItem(K_TOKEN) || ''; }
+
+  // ===== Token 管理 =====
+  function refreshTokenUI() {
+    var t = getToken();
+    if (t) {
+      elTokenDot.className = 'dot ok';
+      elTokenText.textContent = 'Token 已保存在本浏览器（' + t.slice(0, 12) + '…' + t.slice(-4) + '）';
+    } else {
+      elTokenDot.className = 'dot warn';
+      elTokenText.textContent = '未配置 Token';
+    }
+  }
+  $('toggleToken').addEventListener('click', function () {
+    elTokenPanel.classList.toggle('open');
+    if (elTokenPanel.classList.contains('open')) {
+      elTokenInput.value = getToken();
+      elTokenInput.focus();
+    }
+  });
+  $('saveToken').addEventListener('click', function () {
+    var v = elTokenInput.value.trim();
+    if (!v) { toast('Token 是空的'); return; }
+    if (!/^github_pat_[A-Za-z0-9_]+$/.test(v) && !/^ghp_[A-Za-z0-9]+$/.test(v)) {
+      if (!confirm('这看起来不像 GitHub token（通常以 github_pat_ 或 ghp_ 开头），仍要保存吗？')) return;
+    }
+    localStorage.setItem(K_TOKEN, v);
+    refreshTokenUI();
+    toast('Token 已保存到本浏览器');
+    elTokenPanel.classList.remove('open');
+    elTokenInput.value = '';
+  });
+  $('clearToken').addEventListener('click', function () {
+    localStorage.removeItem(K_TOKEN);
+    elTokenInput.value = '';
+    refreshTokenUI();
+    toast('已清除本浏览器里的 Token');
+  });
+
+  // ===== 草稿 =====
+  function collectDraft() {
+    return {
+      title: elTitle.value, slug: elSlug.value, date: elDate.value,
+      tags: elTags.value, body: elBody.value, savedAt: Date.now()
+    };
+  }
+  var draftTimer = null;
+  function saveDraftSoon() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(K_DRAFT, JSON.stringify(collectDraft()));
+        var d = new Date();
+        elSaveState.textContent = '草稿已保存 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+      } catch (e) { /* 隐私模式等存不了，忽略 */ }
+    }, 350);
+  }
+  function restoreDraft() {
+    elDate.value = todayStr();
+    var raw = localStorage.getItem(K_DRAFT);
+    if (!raw) return;
+    try {
+      var d = JSON.parse(raw);
+      if (d.title) elTitle.value = d.title;
+      if (d.slug) elSlug.value = d.slug;
+      if (d.date) elDate.value = d.date;
+      if (d.tags) elTags.value = d.tags;
+      if (d.body) elBody.value = d.body;
+      if (d.savedAt) {
+        var dt = new Date(d.savedAt);
+        elSaveState.textContent = '已恢复 ' + dt.toLocaleString('zh-CN', { hour12: false }) + ' 的草稿';
+      }
+    } catch (e) { /* 损坏草稿忽略 */ }
+  }
+  $('clearDraft').addEventListener('click', function () {
+    if (!confirm('清空当前表单和本地草稿？此操作不影响已发布的文章。')) return;
+    localStorage.removeItem(K_DRAFT);
+    elTitle.value = ''; elSlug.value = ''; elTags.value = ''; elBody.value = ''; elDate.value = todayStr();
+    elSaveState.textContent = '草稿已清空';
+    renderPreview();
+    elTitle.focus();
+  });
+
+  // ===== 轻量 Markdown 预览（零依赖）=====
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function safeUrl(u) {
+    u = u.trim();
+    if (/^(https?:|\/|#|\.\/|\.\.\/|mailto:)/i.test(u)) return esc(u);
+    return '#';
+  }
+  function inline(text) {
+    var s = esc(text);
+    // 行内代码先抽出，防止内部被再解析
+    var codes = [];
+    s = s.replace(/`([^`]+)`/g, function (m, c) {
+      codes.push('<code>' + c + '</code>');
+      return '\u0000' + (codes.length - 1) + '\u0000';
+    });
+    // 图片
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, function (m, alt, url, t) {
+      return '<img alt="' + alt + '" src="' + safeUrl(url.replace(/&amp;/g, '&')) + '"' + (t ? ' title="' + t + '"' : '') + '>';
+    });
+    // 链接
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, txt, url) {
+      return '<a href="' + safeUrl(url.replace(/&amp;/g, '&')) + '" target="_blank" rel="noreferrer">' + txt + '</a>';
+    });
+    // 加粗 / 斜体 / 删除线
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+    // 还原行内代码
+    s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return codes[Number(i)]; });
+    return s;
+  }
+  function isTableSep(line) {
+    return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line) && line.indexOf('-') !== -1;
+  }
+  function splitRow(line) {
+    var t = line.trim();
+    if (t.charAt(0) === '|') t = t.slice(1);
+    if (t.charAt(t.length - 1) === '|') t = t.slice(0, -1);
+    return t.split('|').map(function (c) { return c.trim(); });
+  }
+  function startsBlock(line) {
+    return /^```/.test(line) || /^#{1,6}\s/.test(line) || /^\s*>/.test(line) ||
+      /^\s*([-*+]|\d+\.)\s+/.test(line) || /^\s*(---|\*\*\*|___)\s*$/.test(line) ||
+      /^:::/.test(line) || /^\s*<!--/.test(line);
+  }
+  function isTableStart(lines, i) {
+    return lines[i].indexOf('|') !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1]);
+  }
+  function renderMarkdown(src) {
+    var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+    var html = '';
+    var i = 0;
+    while (i < lines.length) {
+      var line = lines[i];
+
+      // 围栏代码块
+      if (/^```/.test(line)) {
+        var lang = line.slice(3).trim().replace(/[^\w+#.-]/g, '');
+        var code = [];
+        i++;
+        while (i < lines.length && !/^```/.test(lines[i])) { code.push(lines[i]); i++; }
+        i++; // 跳过结束围栏
+        html += '<pre' + (lang ? ' data-lang="' + esc(lang) + '"' : '') + '><code>' + esc(code.join('\n')) + '</code></pre>';
+        continue;
+      }
+
+      // 注释 / more 分隔
+      if (/^\s*<!--\s*more\s*-->\s*$/i.test(line)) {
+        html += '<div class="vp-more">— 以上为列表摘要 —</div>'; i++; continue;
+      }
+      if (/^\s*<!--/.test(line)) {
+        while (i < lines.length && lines[i].indexOf('-->') === -1) i++;
+        i++; continue;
+      }
+
+      // VitePress 容器标记 ::: tip 标题 / :::
+      if (/^:::/.test(line)) {
+        var body = line.replace(/^:::+\s*/, '').trim();
+        if (body) html += '<div class="vp-container">' + inline(body) + '</div>';
+        i++; continue;
+      }
+
+      // 空行
+      if (/^\s*$/.test(line)) { i++; continue; }
+
+      // 分隔线
+      if (/^\s*(---|\*\*\*|___)\s*$/.test(line)) { html += '<hr>'; i++; continue; }
+
+      // 标题
+      var hm = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+      if (hm) {
+        var lv = hm[1].length;
+        html += '<h' + lv + '>' + inline(hm[2]) + '</h' + lv + '>'; i++; continue;
+      }
+
+      // 引用
+      if (/^\s*>/.test(line)) {
+        var q = [];
+        while (i < lines.length && /^\s*>/.test(lines[i])) {
+          q.push(lines[i].replace(/^\s*>\s?/, '')); i++;
+        }
+        html += '<blockquote>' + renderMarkdown(q.join('\n')) + '</blockquote>';
+        continue;
+      }
+
+      // 表格
+      if (isTableStart(lines, i)) {
+        var head = splitRow(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && lines[i].indexOf('|') !== -1 && !/^\s*$/.test(lines[i])) {
+          rows.push(splitRow(lines[i])); i++;
+        }
+        var t = '<table><thead><tr>' + head.map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+        rows.forEach(function (r) {
+          t += '<tr>' + r.map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>';
+        });
+        html += t + '</tbody></table>';
+        continue;
+      }
+
+      // 无序列表
+      if (/^\s*[-*+]\s+/.test(line)) {
+        var ul = [];
+        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+          ul.push('<li>' + inline(lines[i].replace(/^\s*[-*+]\s+/, '')) + '</li>'); i++;
+        }
+        html += '<ul>' + ul.join('') + '</ul>';
+        continue;
+      }
+
+      // 有序列表
+      if (/^\s*\d+\.\s+/.test(line)) {
+        var ol = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          ol.push('<li>' + inline(lines[i].replace(/^\s*\d+\.\s+/, '')) + '</li>'); i++;
+        }
+        html += '<ol>' + ol.join('') + '</ol>';
+        continue;
+      }
+
+      // 段落
+      var para = [];
+      while (i < lines.length && !/^\s*$/.test(lines[i]) &&
+             !(para.length && (startsBlock(lines[i]) || isTableStart(lines, i)))) {
+        para.push(lines[i]); i++;
+      }
+      if (para.length) html += '<p>' + inline(para.join('\n')).replace(/\n/g, '<br>') + '</p>';
+      else i++;
+    }
+    return html;
+  }
+
+  function renderPreview() {
+    var src = elBody.value;
+    if (!src.trim()) {
+      elPreview.innerHTML = '<div class="preview-empty">左侧写点什么，这里会实时渲染。</div>';
+      return;
+    }
+    // 预览顶部模拟文章页大标题
+    var title = elTitle.value.trim();
+    var head = '';
+    if (title && !/^#\s/.test(src.trim())) head = '<h1>' + esc(title) + '</h1>';
+    elPreview.innerHTML = head + renderMarkdown(src);
+  }
+
+  // ===== 表单事件 =====
+  [elTitle, elSlug, elDate, elTags, elBody].forEach(function (el) {
+    el.addEventListener('input', function () {
+      if (el === elSlug) {
+        var ok = !el.value || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(el.value);
+        el.classList.toggle('invalid', !ok);
+      }
+      saveDraftSoon();
+      renderPreview();
+    });
+  });
+  elBody.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var s = elBody.selectionStart, en = elBody.selectionEnd;
+      elBody.value = elBody.value.slice(0, s) + '  ' + elBody.value.slice(en);
+      elBody.selectionStart = elBody.selectionEnd = s + 2;
+      saveDraftSoon();
+      renderPreview();
+    }
+  });
+
+  // ===== 校验 & 生成内容 =====
+  function validate() {
+    var title = elTitle.value.trim();
+    var slug = elSlug.value.trim();
+    var date = elDate.value;
+    var body = elBody.value.trim();
+    if (!getToken()) { openToken(); throw new Error('还没有配置 Token，先在右上角「Token 设置」里粘贴并保存。'); }
+    if (!title) { elTitle.focus(); throw new Error('标题不能为空'); }
+    if (!slug) { elSlug.focus(); throw new Error('slug 不能为空，例如 java-note'); }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) { elSlug.focus(); throw new Error('slug 只能是小写字母、数字和连字符，且不能以连字符开头/结尾'); }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { elDate.focus(); throw new Error('日期格式应为 YYYY-MM-DD'); }
+    if (!body) { elBody.focus(); throw new Error('正文不能为空'); }
+    var tags = parseTags(elTags.value);
+    return { title: title, slug: slug, date: date, body: body, tags: tags };
+  }
+  function parseTags(s) {
+    return String(s || '').split(/[,，]/).map(function (t) { return t.trim(); }).filter(Boolean);
+  }
+  function openToken() {
+    elTokenPanel.classList.add('open');
+    elTokenInput.value = getToken();
+    elTokenInput.focus();
+  }
+  function buildMarkdown(d) {
+    // YAML 字符串统一用双引号包裹（JSON 字符串是合法 YAML），避免冒号/引号/中文标点把 frontmatter 弄坏
+    var lines = [];
+    lines.push('---');
+    lines.push('title: ' + JSON.stringify(d.title));
+    lines.push('date: ' + d.date);
+    lines.push('tags: [' + d.tags.map(function (t) { return JSON.stringify(t); }).join(', ') + ']');
+    lines.push('---');
+    lines.push('');
+    lines.push('# ' + d.title);
+    lines.push('');
+    lines.push(d.body);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function insertSidebarItem(configText, d) {
+    // 已有同链接（覆盖更新场景）则不重复插
+    var existsRe = new RegExp("link:\\s*['\"]/posts/" + d.slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "['\"]");
+    if (existsRe.test(configText)) return { text: configText, changed: false };
+
+    var lines = configText.split('\n');
+    var idx = -1, indent = '';
+    for (var i = 0; i < lines.length; i++) {
+      var m = lines[i].match(/^([ \t]*)\{\s*text:\s*['"]全部文章['"]\s*,\s*link:\s*['"]\/posts\/['"]\s*\}\s*,?\s*$/);
+      if (m) { idx = i; indent = m[1]; break; }
+    }
+    if (idx === -1) {
+      throw new Error('在 ' + CONFIG_PATH + ' 里没找到「全部文章」侧栏项，为防止改坏配置已中止，未提交任何内容。');
+    }
+    if (!/,\s*$/.test(lines[idx].replace(/\s+$/, ''))) {
+      lines[idx] = lines[idx].replace(/\s+$/, '') + ',';
+    }
+    var textEsc = d.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    var slugEsc = d.slug.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    lines.splice(idx + 1, 0, indent + "{ text: '" + textEsc + "', link: '/posts/" + slugEsc + "' },");
+    return { text: lines.join('\n'), changed: true };
+  }
+
+  // ===== GitHub API =====
+  function gh(path, opts) {
+    opts = opts || {};
+    var headers = {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + getToken(),
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    return fetch(API + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var msg = (data && data.message) || ('HTTP ' + res.status);
+          var hint = '';
+          if (res.status === 401) hint = '（Token 无效或已过期，点右上角「Token 设置」换一个）';
+          else if (res.status === 403) hint = '（Token 权限不足或触发限流，确认 Contents 是 Read and write）';
+          else if (res.status === 404) hint = '（路径不存在或无权限）';
+          var err = new Error(msg + hint);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function b64ToUtf8(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  // ===== 进度 UI =====
+  var STEP_NAMES = ['校验内容', '读取仓库与侧栏', '写入文章与侧栏（一次提交）', '等待 GitHub Actions 构建部署'];
+  var stepState = [];
+  function resetSteps() {
+    stepState = STEP_NAMES.map(function () { return 'wait'; });
+    elSteps.innerHTML = STEP_NAMES.map(function (name, i) {
+      return '<li data-i="' + i + '"><span class="ico">·</span><span>' + name + '</span></li>';
+    }).join('');
+    elProgress.classList.add('show');
+    elMsg.innerHTML = '';
+  }
+  function setStep(i, state, detail) {
+    stepState[i] = state;
+    var li = elSteps.querySelector('li[data-i="' + i + '"]');
+    if (!li) return;
+    li.className = state;
+    li.querySelector('.ico').textContent = state === 'run' ? '…' : state === 'ok' ? '✓' : state === 'fail' ? '✗' : '·';
+    if (detail) li.querySelector('span:last-child').textContent = STEP_NAMES[i] + ' — ' + detail;
+  }
+  function setMsg(html) { elMsg.innerHTML = html; }
+
+  var publishing = false;
+  function setPublishing(v) {
+    publishing = v;
+    elPublish.disabled = v;
+    elPublish.textContent = v ? '发布中…' : '一键发布';
+  }
+
+  // ===== 发布主流程 =====
+  async function publish() {
+    if (publishing) return;
+    resetSteps();
+    setPublishing(true);
+    try {
+      // 1. 校验
+      setStep(0, 'run');
+      var d = validate();
+      setStep(0, 'ok');
+      var mdText = buildMarkdown(d);
+      var postPath = POSTS_DIR + d.slug + '.md';
+
+      // 2. 读取仓库现状
+      setStep(1, 'run', '读取 main 与 config.mts');
+      var ref = await gh('/repos/' + OWNER + '/' + REPO + '/git/ref/heads/' + BRANCH);
+      var parentSha = (ref.object && ref.object.sha) || ref.sha;
+      if (!parentSha) throw new Error('取不到 main 分支最新提交');
+      var commitObj = await gh('/repos/' + OWNER + '/' + REPO + '/git/commits/' + parentSha);
+      var baseTree = commitObj.tree.sha;
+
+      var cfgFile = await gh('/repos/' + OWNER + '/' + REPO + '/contents/' + CONFIG_PATH + '?ref=' + encodeURIComponent(parentSha));
+      var cfgText = b64ToUtf8(cfgFile.content);
+      var ins = insertSidebarItem(cfgText, d);
+
+      // 是否已存在同篇文章
+      var exists = false;
+      try {
+        await gh('/repos/' + OWNER + '/' + REPO + '/contents/' + postPath.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(parentSha));
+        exists = true;
+      } catch (e) { if (e.status !== 404) throw e; }
+      if (exists) {
+        if (!confirm('/posts/' + d.slug + ' 已存在，继续会覆盖原文章' + (ins.changed ? '，并在侧栏补一行' : '（侧栏已有该项）') + '。\n\n确定覆盖吗？')) {
+          setStep(1, 'fail', '已取消');
+          setMsg('已取消，未做任何提交。');
+          setPublishing(false);
+          return;
+        }
+      }
+      setStep(1, 'ok', exists ? '覆盖已有文章' : '新文章');
+
+      // 3. 一次提交：md + config.mts
+      setStep(2, 'run', '创建 blob / tree / commit');
+      var mdBlob = await gh('/repos/' + OWNER + '/' + REPO + '/git/blobs', {
+        method: 'POST', body: { content: mdText, encoding: 'utf-8' }
+      });
+      var treeChanges = [{ path: postPath, mode: '100644', type: 'blob', sha: mdBlob.sha }];
+      if (ins.changed) {
+        var cfgBlob = await gh('/repos/' + OWNER + '/' + REPO + '/git/blobs', {
+          method: 'POST', body: { content: ins.text, encoding: 'utf-8' }
+        });
+        treeChanges.push({ path: CONFIG_PATH, mode: '100644', type: 'blob', sha: cfgBlob.sha });
+      }
+      var newTree = await gh('/repos/' + OWNER + '/' + REPO + '/git/trees', {
+        method: 'POST', body: { base_tree: baseTree, tree: treeChanges }
+      });
+      var commitMsg = (exists ? 'post: 更新《' : 'post: ') + d.title + '》';
+      var newCommit = await gh('/repos/' + OWNER + '/' + REPO + '/git/commits', {
+        method: 'POST', body: { message: commitMsg, tree: newTree.sha, parents: [parentSha] }
+      });
+      await gh('/repos/' + OWNER + '/' + REPO + '/git/refs/heads/' + BRANCH, {
+        method: 'PATCH', body: { sha: newCommit.sha, force: false }
+      });
+      setStep(2, 'ok', newCommit.sha.slice(0, 7));
+      setMsg('已提交 <code>' + newCommit.sha.slice(0, 7) + '</code>（' + esc(commitMsg) + '）。');
+
+      // 4. 轮询 Actions
+      setStep(3, 'run', '等待工作流启动');
+      var run = await waitForRun(newCommit.sha);
+      if (!run) {
+        setStep(3, 'fail', '超时未检测到工作流');
+        setMsg('提交成功，但 1 分钟内没查到对应的 Actions 运行。可到 <a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noreferrer">Actions 页面</a> 手动确认。');
+        return;
+      }
+      var final = await pollRun(run.id, newCommit.sha);
+      if (final && final.conclusion === 'success') {
+        setStep(3, 'ok', '已上线');
+        setMsg('<span class="ok">部署成功，文章已上线：</span><br><a href="' + SITE + '/posts/' + d.slug + '" target="_blank" rel="noreferrer">' + SITE + '/posts/' + d.slug + '</a><br>'
+          + '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions/runs/' + run.id + '" target="_blank" rel="noreferrer">查看构建日志</a>');
+        toast('已上线！');
+        localStorage.removeItem(K_DRAFT);
+        elSaveState.textContent = '已发布，本地草稿已清除';
+      } else if (final && final.conclusion) {
+        setStep(3, 'fail', '构建' + (final.conclusion === 'failure' ? '失败' : '结束：' + final.conclusion));
+        setMsg('<span class="bad">Actions 构建未成功（' + esc(final.conclusion) + '），文章可能没上线。</span><br>'
+          + '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions/runs/' + run.id + '" target="_blank" rel="noreferrer">打开构建日志看原因</a>');
+      } else {
+        setStep(3, 'fail', '等待超时');
+        setMsg('构建还在跑（超过 5 分钟），提交已经成功。稍后到 <a href="https://github.com/' + OWNER + '/' + REPO + '/actions/runs/' + run.id + '" target="_blank" rel="noreferrer">构建页面</a> 查看结果。');
+      }
+    } catch (e) {
+      // 找到第一个未完成的步骤标失败
+      for (var i = 0; i < stepState.length; i++) {
+        if (stepState[i] === 'run' || stepState[i] === 'wait') {
+          // 仅 fail 当前处于 run 的步骤；等待中的后续步骤保持原样
+          if (stepState[i] === 'run') setStep(i, 'fail');
+          break;
+        }
+      }
+      setMsg('<span class="bad">发布失败：</span>' + esc(e.message || String(e)));
+      toast('发布失败：' + (e.message || '未知错误'));
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  async function fetchRuns(sha) {
+    // 仓库公开，查 Actions 状态不需要 token，避免 token 少权限
+    var res = await fetch(API + '/repos/' + OWNER + '/' + REPO + '/actions/runs?head_sha=' + sha + '&per_page=5', {
+      headers: { 'Accept': 'application/vnd.github+json' }, cache: 'no-store'
+    });
+    if (!res.ok) return null;
+    var data = await res.json();
+    return (data.workflow_runs || [])[0] || null;
+  }
+  async function waitForRun(sha) {
+    for (var i = 0; i < 20; i++) {
+      var r = await fetchRuns(sha);
+      if (r) return r;
+      await sleep(3000);
+    }
+    return null;
+  }
+  async function pollRun(runId, sha) {
+    for (var i = 0; i < 36; i++) {
+      var r = await fetchRuns(sha);
+      if (r) {
+        if (r.status === 'completed') return r;
+        setStep(3, 'run', r.status === 'in_progress' ? '构建部署中…' : '排队中…');
+      }
+      await sleep(10000);
+    }
+    return null;
+  }
+
+  elPublish.addEventListener('click', publish);
+
+  // ===== 初始化 =====
+  restoreDraft();
+  refreshTokenUI();
+  renderPreview();
+})();
+</script>
+</body>
+</html>
