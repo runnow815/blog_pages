@@ -107,6 +107,19 @@
   .slug-wrap input{border-radius:0 8px 8px 0;font-family:var(--mono);font-size:12.5px}
   .slug-wrap input:focus{border-color:var(--neon-blue)}
 
+  .edit-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .edit-bar select{
+    flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg-alt);color:var(--text-1);outline:none;font-size:13px;cursor:pointer;
+  }
+  .edit-bar select:focus{border-color:var(--neon-blue)}
+  .edit-badge{
+    font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text-3);
+    border:1px solid var(--border);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px;
+  }
+  .edit-badge.editing{color:var(--neon-yellow);border-color:rgba(255,230,0,.45)}
+  .field input[readonly]{opacity:.65;cursor:not-allowed;border-style:dashed}
+
   textarea#body{
     width:100%;flex:1;min-height:46vh;resize:vertical;padding:12px 14px;border-radius:10px;
     border:1px solid var(--border);background:var(--bg-alt);outline:none;
@@ -202,7 +215,14 @@
 <main>
   <!-- 编辑区 -->
   <section class="pane editor">
-    <h2 class="pane-title">编辑</h2>
+    <h2 class="pane-title">编辑 <span class="edit-badge" id="editBadge">新建文章</span></h2>
+
+    <div class="edit-bar">
+      <select id="postSelect" title="选择要编辑的已有文章">
+        <option value="">＋ 新建文章</option>
+      </select>
+      <button class="btn ghost small" id="reloadPosts" type="button" title="从 GitHub 重新拉取文章列表">刷新列表</button>
+    </div>
 
     <div class="meta">
       <div class="field">
@@ -284,6 +304,8 @@
   var elTokenInput = $('tokenInput'), elTokenPanel = $('tokenPanel'), elTokenDot = $('tokenDot'), elTokenText = $('tokenText');
   var elPublish = $('publishBtn'), elProgress = $('progress'), elSteps = $('steps'), elMsg = $('progressMsg');
   var elSaveState = $('saveState'), elToast = $('toast');
+  var elPostSelect = $('postSelect'), elEditBadge = $('editBadge');
+  var editingSlug = null;
 
   // ===== 工具 =====
   function toast(msg) {
@@ -325,6 +347,7 @@
     }
     localStorage.setItem(K_TOKEN, v);
     refreshTokenUI();
+    fetchPostList();
     toast('Token 已保存到本浏览器');
     elTokenPanel.classList.remove('open');
     elTokenInput.value = '';
@@ -333,6 +356,7 @@
     localStorage.removeItem(K_TOKEN);
     elTokenInput.value = '';
     refreshTokenUI();
+    fetchPostList();
     toast('已清除本浏览器里的 Token');
   });
 
@@ -609,12 +633,153 @@
     lines.push('');
     return lines.join('\n');
   }
-  function insertSidebarItem(configText, d) {
-    // 已有同链接（覆盖更新场景）则不重复插
-    var existsRe = new RegExp("link:\\s*['\"]/posts/" + d.slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "['\"]");
-    if (existsRe.test(configText)) return { text: configText, changed: false };
+  // ===== 已有文章：解析、列表、载入 =====
+  function unquoteYaml(v) {
+    v = String(v == null ? '' : v).trim();
+    if (/^".*"$/.test(v)) {
+      try { return JSON.parse(v); } catch (e) { return v.slice(1, -1); }
+    }
+    if (/^'.*'$/.test(v)) return v.slice(1, -1).replace(/\\'/g, "'");
+    return v;
+  }
+  function parsePost(md) {
+    md = String(md || '').replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+    var out = { title: '', date: '', tags: [], body: '' };
+    var body = md;
+    var fm = md.match(/^---\n([\s\S]*?)\n---\n?/);
+    if (fm) {
+      fm[1].split('\n').forEach(function (line) {
+        var i = line.indexOf(':');
+        if (i < 0) return;
+        var k = line.slice(0, i).trim();
+        var v = line.slice(i + 1).trim();
+        if (k === 'title') out.title = unquoteYaml(v);
+        else if (k === 'date') out.date = unquoteYaml(v).slice(0, 10);
+        else if (k === 'tags') {
+          out.tags = v.replace(/^\[|\]$/g, '').split(',')
+            .map(function (t) { return unquoteYaml(t).trim(); })
+            .filter(Boolean);
+        }
+      });
+      body = md.slice(fm[0].length);
+    }
+    if (!out.title) {
+      var hm = body.match(/^\s*#\s+(.+)$/m);
+      if (hm) out.title = hm[1].trim();
+    }
+    // 去掉正文开头的 H1（发布时会按标题重新生成）
+    out.body = body.replace(/^\s*#\s+[^\n]*\n+/, '').replace(/^\s+/, '').replace(/\s+$/, '');
+    return out;
+  }
+  function updateEditBadge() {
+    if (editingSlug) {
+      elEditBadge.textContent = '正在编辑 /posts/' + editingSlug + ' · 发布将覆盖';
+      elEditBadge.classList.add('editing');
+    } else {
+      elEditBadge.textContent = '新建文章';
+      elEditBadge.classList.remove('editing');
+    }
+  }
+  function enterNewMode() {
+    editingSlug = null;
+    elSlug.readOnly = false;
+    elTitle.value = ''; elSlug.value = ''; elTags.value = ''; elBody.value = ''; elDate.value = todayStr();
+    elSlug.classList.remove('invalid');
+    updateEditBadge();
+    elPostSelect.value = '';
+    saveDraftSoon();
+    renderPreview();
+    elTitle.focus();
+  }
+  async function fetchPostList() {
+    if (!getToken()) {
+      elPostSelect.innerHTML = '';
+      var o0 = document.createElement('option');
+      o0.value = ''; o0.textContent = '＋ 新建文章（配置 Token 后可载入已有文章）';
+      elPostSelect.appendChild(o0);
+      return;
+    }
+    try {
+      var arr = await gh('/repos/' + OWNER + '/' + REPO + '/contents/blog/posts?ref=' + BRANCH);
+      if (!Array.isArray(arr)) return;
+      var files = arr.filter(function (f) {
+        return f.type === 'file' && /\.md$/.test(f.name) && f.name !== 'index.md';
+      });
+      var items = [];
+      for (var k = 0; k < files.length; k++) {
+        var slug = files[k].name.replace(/\.md$/, '');
+        var title = slug;
+        try {
+          var f = await gh('/repos/' + OWNER + '/' + REPO + '/contents/blog/posts/' + encodeURIComponent(files[k].name) + '?ref=' + BRANCH);
+          var p = parsePost(b64ToUtf8(f.content));
+          if (p.title) title = p.title;
+        } catch (e) { /* 单篇读取失败用 slug 兜底 */ }
+        items.push({ slug: slug, title: title });
+      }
+      items.sort(function (a, b) { return a.slug.localeCompare(b.slug); });
+      elPostSelect.innerHTML = '';
+      var o = document.createElement('option');
+      o.value = ''; o.textContent = '＋ 新建文章';
+      elPostSelect.appendChild(o);
+      items.forEach(function (it) {
+        var op = document.createElement('option');
+        op.value = it.slug;
+        op.textContent = it.title + '   /' + it.slug;
+        elPostSelect.appendChild(op);
+      });
+      elPostSelect.value = editingSlug || '';
+    } catch (e) {
+      // token 失效等：保留当前下拉，不打断编辑
+    }
+  }
+  async function loadPost(slug) {
+    try {
+      var f = await gh('/repos/' + OWNER + '/' + REPO + '/contents/blog/posts/' + encodeURIComponent(slug + '.md') + '?ref=' + BRANCH);
+      var p = parsePost(b64ToUtf8(f.content));
+      elTitle.value = p.title || slug;
+      elDate.value = /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : todayStr();
+      elTags.value = p.tags.join(', ');
+      elSlug.value = slug;
+      elBody.value = p.body;
+      editingSlug = slug;
+      elSlug.readOnly = true;
+      elSlug.classList.remove('invalid');
+      updateEditBadge();
+      saveDraftSoon();
+      renderPreview();
+      toast('已载入 /posts/' + slug);
+    } catch (e) {
+      toast('载入失败：' + (e.message || '未知错误'));
+      elPostSelect.value = editingSlug || '';
+    }
+  }
+  elPostSelect.addEventListener('change', function () {
+    var slug = elPostSelect.value;
+    if (!slug) { enterNewMode(); return; }
+    loadPost(slug);
+  });
+  $('reloadPosts').addEventListener('click', function () { fetchPostList(); });
 
+  function insertSidebarItem(configText, d) {
+    var slugRe = d.slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var linkRe = new RegExp("link:\\s*['\"]/posts/" + slugRe + "['\"]");
     var lines = configText.split('\n');
+    var textEsc = d.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    var slugEsc = d.slug.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    var itemCore = "{ text: '" + textEsc + "', link: '/posts/" + slugEsc + "' }";
+
+    // 已有同链接的侧栏项（覆盖更新场景）：同步标题文字，不重复插
+    for (var j = 0; j < lines.length; j++) {
+      if (!linkRe.test(lines[j])) continue;
+      var em = lines[j].match(/^([ \t]*)\{[^}]*\}\s*(,?)\s*$/);
+      if (!em) continue;
+      var rebuilt = em[1] + itemCore + em[2];
+      if (rebuilt === lines[j]) return { text: configText, changed: false };
+      lines[j] = rebuilt;
+      return { text: lines.join('\n'), changed: true };
+    }
+
+    // 新文章：插在「全部文章」之后
     var idx = -1, indent = '';
     for (var i = 0; i < lines.length; i++) {
       var m = lines[i].match(/^([ \t]*)\{\s*text:\s*['"]全部文章['"]\s*,\s*link:\s*['"]\/posts\/['"]\s*\}\s*,?\s*$/);
@@ -626,9 +791,7 @@
     if (!/,\s*$/.test(lines[idx].replace(/\s+$/, ''))) {
       lines[idx] = lines[idx].replace(/\s+$/, '') + ',';
     }
-    var textEsc = d.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    var slugEsc = d.slug.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    lines.splice(idx + 1, 0, indent + "{ text: '" + textEsc + "', link: '/posts/" + slugEsc + "' },");
+    lines.splice(idx + 1, 0, indent + itemCore + ',');
     return { text: lines.join('\n'), changed: true };
   }
 
@@ -731,7 +894,10 @@
         exists = true;
       } catch (e) { if (e.status !== 404) throw e; }
       if (exists) {
-        if (!confirm('/posts/' + d.slug + ' 已存在，继续会覆盖原文章' + (ins.changed ? '，并在侧栏补一行' : '（侧栏已有该项）') + '。\n\n确定覆盖吗？')) {
+        var sideNote = ins.changed
+          ? (editingSlug ? '，并同步更新侧栏标题' : '，并在侧栏补一行')
+          : '（侧栏已有该项，无改动）';
+        if (!confirm('/posts/' + d.slug + ' 已存在，继续会覆盖原文章' + sideNote + '。\n\n确定覆盖吗？')) {
           setStep(1, 'fail', '已取消');
           setMsg('已取消，未做任何提交。');
           setPublishing(false);
@@ -781,6 +947,11 @@
         toast('已上线！');
         localStorage.removeItem(K_DRAFT);
         elSaveState.textContent = '已发布，本地草稿已清除';
+        // 发布后自动进入该文章的编辑态，后续改动直接再点一键发布即可
+        editingSlug = d.slug;
+        elSlug.readOnly = true;
+        updateEditBadge();
+        fetchPostList();
       } else if (final && final.conclusion) {
         setStep(3, 'fail', '构建' + (final.conclusion === 'failure' ? '失败' : '结束：' + final.conclusion));
         setMsg('<span class="bad">Actions 构建未成功（' + esc(final.conclusion) + '），文章可能没上线。</span><br>'
@@ -841,7 +1012,9 @@
   // ===== 初始化 =====
   restoreDraft();
   refreshTokenUI();
+  updateEditBadge();
   renderPreview();
+  fetchPostList();
 })();
 </script>
 </body>
