@@ -6,12 +6,15 @@ layout: page
 <script setup lang="ts">
 import { data as posts } from '../.vitepress/posts.data'
 
-const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString('zh-CN', {
+const formatDate = (date: string) => {
+  const d = new Date(date)
+  if (!date || Number.isNaN(d.getTime())) return ''
+  return d.toLocaleDateString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
   })
+}
 
 const stripHtml = (html?: string) => (html ?? '').replace(/<[^>]+>/g, '').trim()
 </script>

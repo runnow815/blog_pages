@@ -81,9 +81,17 @@
   .hint code{font-family:var(--mono);color:var(--neon-green)}
   .hint a{color:var(--neon-blue)}
 
-  /* 主区 */
-  main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;min-height:0}
-  @media (max-width:960px){ main{grid-template-columns:1fr} .pane.preview{border-left:none;border-top:1px solid var(--border)} }
+  /* 主区：笔记树 | 编辑 | 预览 */
+  main{flex:1;display:flex;min-height:0;min-width:0}
+  .work{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0;min-width:0}
+  @media (max-width:960px){
+    .work{grid-template-columns:1fr}
+    .pane.preview{border-left:none;border-top:1px solid var(--border)}
+  }
+  @media (max-width:720px){
+    main{flex-direction:column}
+    .notes-pane{width:auto!important;max-height:34vh;border-right:none;border-bottom:1px solid var(--border)}
+  }
   .pane{display:flex;flex-direction:column;min-height:0;min-width:0}
   .pane.editor{padding:16px 20px 20px}
   .pane.preview{border-left:1px solid var(--border);background:rgba(10,4,24,.55);padding:16px 20px 20px}
@@ -93,6 +101,52 @@
   }
   .pane-title::before{content:"";width:14px;height:2px;background:var(--neon-pink);box-shadow:0 0 6px var(--neon-pink)}
 
+  /* 笔记树侧栏 */
+  .notes-pane{
+    width:258px;flex:none;display:flex;flex-direction:column;min-height:0;
+    border-right:1px solid var(--border);background:rgba(10,4,24,.72);
+  }
+  .notes-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 6px}
+  .notes-head .pane-title{margin:0}
+  .mini{
+    cursor:pointer;border:1px solid var(--border);background:var(--bg-soft);color:var(--text-2);
+    border-radius:6px;padding:3px 7px;font-size:11.5px;line-height:1.5;white-space:nowrap;
+  }
+  .mini:hover{border-color:var(--neon-blue);color:var(--text-1)}
+  .tree-actions{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 8px}
+  .tree-tip{padding:4px 12px;color:var(--text-3);font-size:12px;line-height:1.6}
+  .tree-scroll{flex:1;min-height:0;overflow:auto;padding:2px 6px 10px}
+  .notes-foot{padding:6px 12px 10px;color:var(--text-3);font-size:11.5px;line-height:1.5;border-top:1px solid var(--border);word-break:break-word}
+  .tree{font-size:13px;line-height:1.5}
+  .t-row{
+    display:flex;align-items:center;gap:2px;border-radius:6px;padding:3px 4px;cursor:pointer;
+    color:var(--text-2);user-select:none;position:relative;
+  }
+  .t-row:hover{background:rgba(0,229,255,.08);color:var(--text-1)}
+  .t-row.active{background:rgba(255,45,149,.16);color:var(--text-1);box-shadow:inset 2px 0 0 var(--neon-pink)}
+  .t-row.target{outline:1px dashed rgba(0,229,255,.45);outline-offset:-1px}
+  .t-row.drag-over{background:rgba(57,255,20,.14);box-shadow:inset 0 0 0 1px var(--neon-green)}
+  .t-row.root{font-weight:700;color:var(--text-1)}
+  .t-toggle{
+    width:16px;height:18px;line-height:18px;flex:none;border:none;background:none;color:var(--text-3);
+    cursor:pointer;font-size:10px;padding:0;text-align:center;
+  }
+  .t-tw{width:16px;flex:none}
+  .t-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .t-row.folder .t-name{font-weight:600}
+  .t-draft{
+    flex:none;font-size:10px;color:var(--neon-yellow);border:1px solid rgba(255,230,0,.4);
+    border-radius:4px;padding:0 3px;line-height:1.4;
+  }
+  .t-actions{display:none;gap:2px;flex:none}
+  .t-row:hover .t-actions,.t-row.active .t-actions{display:flex}
+  .t-actions button{
+    border:none;background:rgba(181,55,242,.18);color:var(--text-2);font-size:10.5px;
+    border-radius:4px;padding:1px 4px;cursor:pointer;
+  }
+  .t-actions button:hover{color:var(--neon-pink);background:rgba(255,45,149,.16)}
+  .t-children{margin-left:12px;border-left:1px dashed rgba(181,55,242,.25);padding-left:4px}
+
   .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
   @media (max-width:640px){ .meta{grid-template-columns:1fr} }
   .field label{display:block;font-size:12px;color:var(--text-3);margin-bottom:4px}
@@ -101,24 +155,18 @@
     background:var(--bg-alt);outline:none;transition:.15s;
   }
   .field input:focus{border-color:var(--neon-blue);box-shadow:0 0 10px rgba(0,229,255,.18)}
-  .field input.invalid{border-color:var(--neon-pink);box-shadow:0 0 10px rgba(255,45,149,.25)}
   .slug-wrap{display:flex;align-items:center;gap:0}
   .slug-prefix{color:var(--text-3);font-family:var(--mono);font-size:12.5px;padding:8px 0 8px 11px;border:1px solid var(--border);border-right:none;border-radius:8px 0 0 8px;background:var(--bg-soft);white-space:nowrap}
   .slug-wrap input{border-radius:0 8px 8px 0;font-family:var(--mono);font-size:12.5px}
   .slug-wrap input:focus{border-color:var(--neon-blue)}
 
-  .edit-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-  .edit-bar select{
-    flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);
-    background:var(--bg-alt);color:var(--text-1);outline:none;font-size:13px;cursor:pointer;
-  }
-  .edit-bar select:focus{border-color:var(--neon-blue)}
   .edit-badge{
     font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text-3);
     border:1px solid var(--border);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px;
   }
-  .edit-badge.editing{color:var(--neon-yellow);border-color:rgba(255,230,0,.45)}
-  .field input[readonly]{opacity:.65;cursor:not-allowed;border-style:dashed}
+  .edit-badge.draft{color:var(--neon-yellow);border-color:rgba(255,230,0,.45)}
+  .edit-badge.published{color:var(--neon-green);border-color:rgba(57,255,20,.4)}
+  .field input[readonly]{opacity:.75;cursor:default;border-style:dashed}
 
   textarea#body{
     width:100%;flex:1;min-height:46vh;resize:vertical;padding:12px 14px;border-radius:10px;
@@ -221,40 +269,53 @@
 </section>
 
 <main>
-  <!-- 编辑区 -->
-  <section class="pane editor">
-    <h2 class="pane-title">编辑 <span class="edit-badge" id="editBadge">新建文章</span></h2>
-
-    <div class="edit-bar">
-      <select id="postSelect" title="选择要编辑的已有文章">
-        <option value="">＋ 新建文章</option>
-      </select>
-      <button class="btn ghost small" id="reloadPosts" type="button" title="从 GitHub 重新拉取文章列表">刷新列表</button>
+  <!-- 笔记文件树（唯一的写操作入口） -->
+  <aside class="notes-pane">
+    <div class="notes-head">
+      <h2 class="pane-title">笔记树</h2>
+      <button class="mini" id="treeRefresh" type="button" title="从 GitHub 重新拉取目录">刷新</button>
     </div>
+    <div class="tree-actions">
+      <button class="mini" id="btnNewNote" type="button" title="在当前选中的文件夹新建草稿笔记">＋ 笔记</button>
+      <button class="mini" id="btnNewFolder" type="button" title="在当前选中的文件夹新建子文件夹">＋ 文件夹</button>
+      <button class="mini" id="btnImportFiles" type="button" title="导入一个或多个 .md 文件到当前文件夹">导入 .md</button>
+      <button class="mini" id="btnImportDir" type="button" title="导入整个文件夹（保留子目录结构）到当前文件夹">导入文件夹</button>
+    </div>
+    <div class="tree-tip" id="treeHint">配置 Token 后加载笔记树</div>
+    <div class="tree-scroll"><div class="tree" id="tree"></div></div>
+    <div class="notes-foot" id="treeStatus">文件夹在前，笔记在后；点文件夹可选中为新建/导入目标</div>
+    <input type="file" id="fileInput" accept=".md,text/markdown" multiple hidden>
+    <input type="file" id="dirInput" webkitdirectory multiple hidden>
+  </aside>
 
-    <div class="meta">
-      <div class="field">
-        <label for="title">文章标题</label>
-        <input id="title" type="text" placeholder="例：Spring Boot 优雅停机实践">
-      </div>
-      <div class="field">
-        <label for="date">日期</label>
-        <input id="date" type="date">
-      </div>
-      <div class="field">
-        <label for="slug">链接 slug（小写字母 / 数字 / 连字符）</label>
-        <div class="slug-wrap">
-          <span class="slug-prefix">/posts/</span>
-          <input id="slug" type="text" placeholder="spring-boot-graceful-shutdown" spellcheck="false" autocomplete="off">
+  <div class="work">
+    <!-- 编辑区 -->
+    <section class="pane editor">
+      <h2 class="pane-title">编辑 <span class="edit-badge" id="editBadge">未选择笔记</span></h2>
+
+      <div class="meta">
+        <div class="field">
+          <label for="title">文章标题</label>
+          <input id="title" type="text" placeholder="例：Spring Boot 优雅停机实践">
+        </div>
+        <div class="field">
+          <label for="date">日期</label>
+          <input id="date" type="date">
+        </div>
+        <div class="field">
+          <label for="slug">文件路径（重命名 / 移动请在左侧树操作）</label>
+          <div class="slug-wrap">
+            <span class="slug-prefix">/posts/</span>
+            <input id="slug" type="text" placeholder="从左侧选择或新建笔记" spellcheck="false" autocomplete="off" readonly>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tags">标签（逗号分隔）</label>
+          <input id="tags" type="text" placeholder="Java, Spring, 随笔">
         </div>
       </div>
-      <div class="field">
-        <label for="tags">标签（逗号分隔）</label>
-        <input id="tags" type="text" placeholder="Java, Spring, 随笔">
-      </div>
-    </div>
 
-    <textarea id="body" spellcheck="false" placeholder="开头一两句摘要，会显示在文章列表卡片上。
+      <textarea id="body" spellcheck="false" placeholder="开头一两句摘要，会显示在文章列表卡片上。
 
 <!-- more -->
 
@@ -262,28 +323,30 @@
 
 写 Markdown 就行。标题、**加粗**、`行内代码`、代码块、列表、引用、表格都支持预览。"></textarea>
 
-    <div class="publish-bar">
-      <button class="btn publish" id="publishBtn" type="button">一键发布</button>
-      <button class="btn ghost small" id="clearDraft" type="button">清空表单</button>
-      <span class="save-state" id="saveState">草稿自动保存在本浏览器</span>
-    </div>
+      <div class="publish-bar">
+        <button class="btn publish" id="publishBtn" type="button">一键发布</button>
+        <button class="btn ghost small" id="clearDraft" type="button">丢弃本机改动</button>
+        <span class="save-state" id="saveState">从左侧选择一篇笔记开始</span>
+      </div>
 
-    <div class="progress" id="progress">
-      <ul class="steps" id="steps"></ul>
-      <div class="msg" id="progressMsg"></div>
-    </div>
-  </section>
+      <div class="progress" id="progress">
+        <ul class="steps" id="steps"></ul>
+        <div class="msg" id="progressMsg"></div>
+      </div>
+    </section>
 
-  <!-- 预览区 -->
-  <section class="pane preview">
-    <h2 class="pane-title">实时预览</h2>
-    <div class="preview-body">
-      <div class="md" id="preview"></div>
-    </div>
-  </section>
+    <!-- 预览区 -->
+    <section class="pane preview">
+      <h2 class="pane-title">实时预览</h2>
+      <div class="preview-body">
+        <div class="md" id="preview"></div>
+      </div>
+    </section>
+  </div>
 </main>
 
 <footer class="tip">
+  <span>笔记即文章：存于 <code>blog/posts/</code>，可建子文件夹分类；标了 <code>draft: true</code> 的草稿不进站点列表/侧栏/搜索</span>
   <span>发布链路：<code>git commit</code> → <code>main</code> → GitHub Actions → GitHub Pages（约 1–2 分钟）</span>
   <span>插图路径：<code>blog/public/images/posts/</code>，正文写 <code>![说明](/images/posts/xxx.png)</code></span>
 </footer>
@@ -301,9 +364,9 @@
   var SITE = 'https://runnow815.github.io/blog_pages';
   var API = 'https://api.github.com';
   var K_TOKEN = 'blog_pub_token';
-  var K_DRAFT = 'blog_pub_draft_v1';
-  var CONFIG_PATH = 'blog/.vitepress/config.mts';
-  var POSTS_DIR = 'blog/posts/';
+  var K_DRAFTS = 'blog_pub_note_drafts_v1';
+  var K_COLLAPSED = 'blog_tree_collapsed_v1';
+  var POSTS_PREFIX = 'blog/posts/';
 
   // ===== 元素 =====
   var $ = function (id) { return document.getElementById(id); };
@@ -312,8 +375,18 @@
   var elTokenInput = $('tokenInput'), elTokenPanel = $('tokenPanel'), elTokenDot = $('tokenDot'), elTokenText = $('tokenText');
   var elPublish = $('publishBtn'), elProgress = $('progress'), elSteps = $('steps'), elMsg = $('progressMsg');
   var elSaveState = $('saveState'), elToast = $('toast');
-  var elPostSelect = $('postSelect'), elEditBadge = $('editBadge');
-  var editingSlug = null;
+  var elEditBadge = $('editBadge');
+  var elTree = $('tree'), elTreeHint = $('treeHint'), elTreeStatus = $('treeStatus');
+  var elFileInput = $('fileInput'), elDirInput = $('dirInput');
+
+  var editingPath = null;   // 当前编辑笔记相对 posts/ 的无扩展路径（可含中文/多级）
+  var currentDraft = false; // 当前笔记是否为 draft: true
+  var currentExtras = [];   // 保留的其它 frontmatter 行
+  var selectedFolder = '';  // 新建/导入目标文件夹，'' 为根
+  var busy = false;         // 树操作进行中
+  var publishing = false;   // 发布进行中
+  var repo = null;          // { parentSha, baseTreeSha, root, fileByRel, folderSet, blobs }
+  var blobCache = {};       // sha -> 文本
 
   // ===== 工具 =====
   function toast(msg) {
@@ -327,7 +400,49 @@
     var p = function (n) { return String(n).padStart(2, '0'); };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
+  function dateFromMs(ms) {
+    var d = ms ? new Date(ms) : new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
   function getToken() { return localStorage.getItem(K_TOKEN) || ''; }
+  function joinPath(a, b) { return a ? a + '/' + b : b; }
+  function parentOf(rel) { var i = rel.lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); }
+  function baseOf(rel) { var i = rel.lastIndexOf('/'); return i < 0 ? rel : rel.slice(i + 1); }
+  function postFile(relNoExt) { return POSTS_PREFIX + relNoExt + '.md'; }
+  function encPath(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+  function escAttr(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function validateSegment(name) {
+    name = String(name == null ? '' : name).trim();
+    if (!name) return '名称不能为空';
+    if (name.length > 60) return '名称太长（最多 60 个字符）';
+    if (/[\/\\:*?"<>|]/.test(name)) return '名称不能包含 / \\ : * ? " < > |';
+    if (/[\u0000-\u001f\u007f]/.test(name)) return '名称包含非法控制字符';
+    if (/^\./.test(name)) return '名称不能以点开头';
+    if (/[ .]$/.test(name)) return '名称不能以空格或点结尾';
+    if (name === '.' || name === '..') return '名称非法';
+    return '';
+  }
+  async function mapLimit(arr, limit, fn) {
+    var i = 0;
+    var workers = [];
+    var n = Math.min(limit, arr.length);
+    for (var w = 0; w < n; w++) {
+      workers.push((async function () {
+        while (i < arr.length) {
+          var idx = i++;
+          await fn(arr[idx]);
+        }
+      })());
+    }
+    await Promise.all(workers);
+  }
+  function progressHide() {
+    elProgress.classList.remove('show');
+    elMsg.innerHTML = '';
+  }
 
   // ===== Token 管理 =====
   function refreshTokenUI() {
@@ -339,6 +454,16 @@
       elTokenDot.className = 'dot warn';
       elTokenText.textContent = '未配置 Token';
     }
+  }
+  function openToken() {
+    elTokenPanel.classList.add('open');
+    elTokenInput.value = getToken();
+    elTokenInput.focus();
+  }
+  function ensureReady() {
+    if (busy) { toast('正在处理上一个操作，请稍候'); return false; }
+    if (!getToken()) { openToken(); toast('先配置 Token'); return false; }
+    return true;
   }
   $('toggleToken').addEventListener('click', function () {
     elTokenPanel.classList.toggle('open');
@@ -355,62 +480,700 @@
     }
     localStorage.setItem(K_TOKEN, v);
     refreshTokenUI();
-    fetchPostList();
     toast('Token 已保存到本浏览器');
     elTokenPanel.classList.remove('open');
     elTokenInput.value = '';
+    loadTree();
   });
   $('clearToken').addEventListener('click', function () {
     localStorage.removeItem(K_TOKEN);
     elTokenInput.value = '';
+    repo = null;
+    blobCache = {};
     refreshTokenUI();
-    fetchPostList();
+    renderTreeEmpty('配置 Token 后加载笔记树');
+    elTreeStatus.textContent = '文件夹在前，笔记在后；点文件夹可选中为新建/导入目标';
     toast('已清除本浏览器里的 Token');
   });
 
-  // ===== 草稿 =====
-  function collectDraft() {
-    return {
-      title: elTitle.value, slug: elSlug.value, date: elDate.value,
-      tags: elTags.value, body: elBody.value, savedAt: Date.now()
-    };
+  // ===== 本机未发布改动（按笔记路径分存 localStorage）=====
+  function readDrafts() {
+    try { return JSON.parse(localStorage.getItem(K_DRAFTS) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function writeDrafts(o) {
+    try { localStorage.setItem(K_DRAFTS, JSON.stringify(o)); } catch (e) { /* 隐私模式等存不了，忽略 */ }
   }
   var draftTimer = null;
   function saveDraftSoon() {
+    if (!editingPath) return;
     clearTimeout(draftTimer);
     draftTimer = setTimeout(function () {
-      try {
-        localStorage.setItem(K_DRAFT, JSON.stringify(collectDraft()));
-        var d = new Date();
-        elSaveState.textContent = '草稿已保存 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-      } catch (e) { /* 隐私模式等存不了，忽略 */ }
+      if (!editingPath) return;
+      var all = readDrafts();
+      all[editingPath] = {
+        title: elTitle.value, date: elDate.value, tags: elTags.value, body: elBody.value, savedAt: Date.now()
+      };
+      writeDrafts(all);
+      var d = new Date();
+      elSaveState.textContent = '本机改动已保存 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
     }, 350);
   }
-  function restoreDraft() {
-    elDate.value = todayStr();
-    var raw = localStorage.getItem(K_DRAFT);
-    if (!raw) return;
-    try {
-      var d = JSON.parse(raw);
-      if (d.title) elTitle.value = d.title;
-      if (d.slug) elSlug.value = d.slug;
-      if (d.date) elDate.value = d.date;
-      if (d.tags) elTags.value = d.tags;
-      if (d.body) elBody.value = d.body;
-      if (d.savedAt) {
-        var dt = new Date(d.savedAt);
-        elSaveState.textContent = '已恢复 ' + dt.toLocaleString('zh-CN', { hour12: false }) + ' 的草稿';
-      }
-    } catch (e) { /* 损坏草稿忽略 */ }
+  function dropLocalDraft(rel) {
+    var all = readDrafts();
+    if (all[rel]) { delete all[rel]; writeDrafts(all); }
   }
-  $('clearDraft').addEventListener('click', function () {
-    if (!confirm('清空当前表单和本地草稿？此操作不影响已发布的文章。')) return;
-    localStorage.removeItem(K_DRAFT);
-    elTitle.value = ''; elSlug.value = ''; elTags.value = ''; elBody.value = ''; elDate.value = todayStr();
-    elSaveState.textContent = '草稿已清空';
+  function renameLocalDraft(oldRel, newRel) {
+    var all = readDrafts();
+    if (all[oldRel]) { all[newRel] = all[oldRel]; delete all[oldRel]; writeDrafts(all); }
+  }
+
+  // ===== 笔记树：从 GitHub 读取 blog/posts/**（含 .gitkeep 目录）=====
+  var collator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
+  function loadCollapsed() {
+    try { return new Set(JSON.parse(localStorage.getItem(K_COLLAPSED) || '[]')); } catch (e) { return new Set(); }
+  }
+  function saveCollapsed(set) {
+    try { localStorage.setItem(K_COLLAPSED, JSON.stringify(Array.from(set))); } catch (e) {}
+  }
+  function newFolderNode(name, path) { return { name: name, path: path, dirs: {}, files: [] }; }
+  function ensureDir(root, relDir) {
+    var node = root, cur = '';
+    if (!relDir) return node;
+    relDir.split('/').forEach(function (seg) {
+      if (!seg) return;
+      cur = cur ? cur + '/' + seg : seg;
+      if (!node.dirs[seg]) node.dirs[seg] = newFolderNode(seg, cur);
+      node = node.dirs[seg];
+    });
+    return node;
+  }
+  function registerFolderPath(folderSet, dir) {
+    var acc = '';
+    String(dir || '').split('/').forEach(function (seg) {
+      if (!seg) return;
+      acc = acc ? acc + '/' + seg : seg;
+      folderSet[acc] = true;
+    });
+  }
+  function findFileByRel(rel) {
+    if (!repo) return null;
+    var dir = parentOf(rel), node = repo.root;
+    if (dir) {
+      var parts = dir.split('/');
+      for (var i = 0; i < parts.length; i++) {
+        node = node.dirs[parts[i]];
+        if (!node) return null;
+      }
+    }
+    for (var j = 0; j < node.files.length; j++) {
+      if (node.files[j].rel === rel) return node.files[j];
+    }
+    return null;
+  }
+  async function fetchBlobText(sha) {
+    if (blobCache[sha] != null) return blobCache[sha];
+    var b = await gh('/repos/' + OWNER + '/' + REPO + '/git/blobs/' + sha);
+    var text = b.encoding === 'base64' ? b64ToUtf8(b.content) : String(b.content || '');
+    blobCache[sha] = text;
+    return text;
+  }
+  function renderTreeEmpty(msg) {
+    if (elTree) elTree.innerHTML = '';
+    elTreeHint.style.display = '';
+    elTreeHint.textContent = msg;
+  }
+  async function loadTree() {
+    if (!getToken()) { renderTreeEmpty('配置 Token 后加载笔记树'); return; }
+    elTreeStatus.textContent = '加载笔记树中…';
+    try {
+      var ref = await gh('/repos/' + OWNER + '/' + REPO + '/git/ref/heads/' + BRANCH);
+      var parentSha = (ref.object && ref.object.sha) || ref.sha;
+      var commitObj = await gh('/repos/' + OWNER + '/' + REPO + '/git/commits/' + parentSha);
+      var baseTreeSha = commitObj.tree.sha;
+      var treeRes = await gh('/repos/' + OWNER + '/' + REPO + '/git/trees/' + baseTreeSha + '?recursive=1');
+      var blobs = (treeRes.tree || []).filter(function (e) {
+        return e.type === 'blob' && e.path.indexOf(POSTS_PREFIX) === 0;
+      });
+      var root = newFolderNode('', '');
+      var fileByRel = {};
+      var folderSet = {};
+      blobs.forEach(function (e) {
+        var rel = e.path.slice(POSTS_PREFIX.length);
+        if (baseOf(rel) === '.gitkeep') {
+          var d = parentOf(rel);
+          if (d) { ensureDir(root, d); registerFolderPath(folderSet, d); }
+        }
+      });
+      var noteBlobs = blobs.filter(function (e) {
+        var rel = e.path.slice(POSTS_PREFIX.length);
+        return /\.md$/i.test(rel) && baseOf(rel).toLowerCase() !== 'index.md';
+      });
+      await mapLimit(noteBlobs, 6, async function (e) {
+        var rel = e.path.slice(POSTS_PREFIX.length).replace(/\.md$/i, '');
+        var name = baseOf(rel);
+        var dir = parentOf(rel);
+        var title = name, draft = false;
+        try {
+          var txt = await fetchBlobText(e.sha);
+          var meta = parsePost(txt);
+          if (meta.title) title = meta.title;
+          draft = !!meta.draft;
+        } catch (err) { /* 单篇解析失败用文件名兜底 */ }
+        var folder = ensureDir(root, dir);
+        folder.files.push({ rel: rel, name: name, title: title, draft: draft, sha: e.sha });
+        fileByRel[rel] = true;
+        if (dir) registerFolderPath(folderSet, dir);
+      });
+      repo = { parentSha: parentSha, baseTreeSha: baseTreeSha, root: root, fileByRel: fileByRel, folderSet: folderSet, blobs: blobs };
+      renderTree();
+      elTreeStatus.textContent = '共 ' + Object.keys(fileByRel).length + ' 篇笔记' +
+        (Object.keys(folderSet).length ? ' · ' + Object.keys(folderSet).length + ' 个文件夹' : '') +
+        ' · 目标：' + (selectedFolder ? '「' + selectedFolder + '」' : '根目录');
+    } catch (e) {
+      elTreeStatus.textContent = '';
+      renderTreeEmpty('加载失败：' + (e.message || '未知错误'));
+    }
+  }
+  function updateTreeStatusTarget() {
+    if (!repo) return;
+    elTreeStatus.textContent = '共 ' + Object.keys(repo.fileByRel).length + ' 篇笔记' +
+      (Object.keys(repo.folderSet).length ? ' · ' + Object.keys(repo.folderSet).length + ' 个文件夹' : '') +
+      ' · 目标：' + (selectedFolder ? '「' + selectedFolder + '」' : '根目录');
+  }
+  function renderTree() {
+    if (!repo) { renderTreeEmpty(getToken() ? '笔记树尚未加载' : '配置 Token 后加载笔记树'); return; }
+    elTreeHint.style.display = 'none';
+    var collapsed = loadCollapsed();
+    var rootCollapsed = collapsed.has('');
+    var html = '<div class="t-row folder root' + (selectedFolder === '' ? ' target' : '') + '" data-path="" data-type="root">' +
+      '<button class="t-toggle" type="button" tabindex="-1">' + (rootCollapsed ? '▸' : '▾') + '</button>' +
+      '<span class="t-name">全部笔记</span></div>';
+    if (!rootCollapsed) {
+      html += '<div class="t-children" style="margin-left:2px;border-left:none;padding-left:0">' + renderFolderChildren(repo.root, collapsed) + '</div>';
+    }
+    elTree.innerHTML = html;
+  }
+  function renderFolderChildren(node, collapsed) {
+    var out = '';
+    var dirs = Object.keys(node.dirs).map(function (k) { return node.dirs[k]; });
+    dirs.sort(function (a, b) { return collator.compare(a.name, b.name); });
+    var files = node.files.slice().sort(function (a, b) { return collator.compare(a.name, b.name); });
+    dirs.forEach(function (dir) {
+      var isCollapsed = collapsed.has(dir.path);
+      out += '<div class="t-row folder' + (isCollapsed ? '' : ' expanded') + (dir.path === selectedFolder ? ' target' : '') +
+        '" data-path="' + escAttr(dir.path) + '" data-type="dir">' +
+        '<button class="t-toggle" type="button" tabindex="-1">' + (isCollapsed ? '▸' : '▾') + '</button>' +
+        '<span class="t-name" title="' + escAttr(dir.name) + '">' + esc(dir.name) + '</span>' +
+        '<span class="t-actions"><button type="button" data-act="rename">改</button><button type="button" data-act="delete">删</button></span>' +
+        '</div>';
+      if (!isCollapsed) {
+        out += '<div class="t-children">' + renderFolderChildren(dir, collapsed) + '</div>';
+      }
+    });
+    files.forEach(function (f) {
+      out += '<div class="t-row file' + (f.rel === editingPath ? ' active' : '') + '" draggable="true" data-path="' + escAttr(f.rel) +
+        '" data-type="file">' +
+        '<span class="t-tw"></span>' +
+        '<span class="t-name" title="' + escAttr(f.title) + '">' + esc(f.title) + '</span>' +
+        (f.draft ? '<span class="t-draft">草稿</span>' : '') +
+        '<span class="t-actions"><button type="button" data-act="rename">改</button><button type="button" data-act="delete">删</button></span>' +
+        '</div>';
+    });
+    return out;
+  }
+  function updateEditBadge() {
+    if (!editingPath) {
+      elEditBadge.textContent = '未选择笔记';
+      elEditBadge.className = 'edit-badge';
+    } else if (currentDraft) {
+      elEditBadge.textContent = '草稿 · 未上线';
+      elEditBadge.className = 'edit-badge draft';
+    } else {
+      elEditBadge.textContent = '已发布';
+      elEditBadge.className = 'edit-badge published';
+    }
+    if (!publishing) elPublish.textContent = currentDraft ? '正式发布' : '一键发布';
+  }
+  function resetEditor() {
+    editingPath = null;
+    currentDraft = false;
+    currentExtras = [];
+    elTitle.value = ''; elSlug.value = ''; elTags.value = ''; elBody.value = '';
+    elDate.value = todayStr();
+    elSaveState.textContent = '从左侧选择一篇笔记开始';
+    updateEditBadge();
+    renderTree();
     renderPreview();
+    progressHide();
+  }
+
+  // ===== 打开 / 载入笔记 =====
+  var loadingNote = null;
+  async function selectNote(rel) {
+    if (!repo || loadingNote) return;
+    if (editingPath === rel) return;
+    if (!getToken()) { openToken(); return; }
+    loadingNote = rel;
+    try {
+      var entry = findFileByRel(rel);
+      if (!entry) { toast('文件不在当前树中，刷新一下'); return; }
+      var text = await fetchBlobText(entry.sha);
+      var p = parsePost(text);
+      editingPath = rel;
+      currentDraft = !!p.draft;
+      currentExtras = p.extras || [];
+      elTitle.value = p.title || baseOf(rel);
+      elDate.value = /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : todayStr();
+      elTags.value = p.tags.join(', ');
+      elSlug.value = rel;
+      elBody.value = p.body;
+      var drafts = readDrafts();
+      var local = drafts[rel];
+      if (local) {
+        var when = new Date(local.savedAt).toLocaleString('zh-CN', { hour12: false });
+        if (confirm('《' + (p.title || baseOf(rel)) + '》有本机未发布的改动（' + when + '），要恢复吗？\n\n选「取消」将丢弃本机改动，使用仓库版本。')) {
+          elTitle.value = local.title || elTitle.value;
+          elDate.value = local.date || elDate.value;
+          elTags.value = local.tags || '';
+          elBody.value = local.body || '';
+          elSaveState.textContent = '已恢复 ' + when + ' 的本机改动';
+        } else {
+          dropLocalDraft(rel);
+          elSaveState.textContent = '已载入仓库版本';
+        }
+      } else {
+        elSaveState.textContent = currentDraft ? '草稿 · 尚未上线（站点不展示）' : '已从仓库载入';
+      }
+      updateEditBadge();
+      renderPreview();
+      renderTree();
+      progressHide();
+    } catch (e) {
+      toast('载入失败：' + (e.message || '未知错误'));
+    } finally {
+      loadingNote = null;
+    }
+  }
+
+  // ===== 树操作：新建 / 重命名 / 删除 / 移动 =====
+  function setBusy(v, msg) {
+    busy = v;
+    ['btnNewNote', 'btnNewFolder', 'btnImportFiles', 'btnImportDir', 'treeRefresh'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.disabled = v;
+    });
+    if (msg) elTreeStatus.textContent = msg;
+  }
+  function reportError(prefix, e) {
+    var m = e && e.message ? e.message : '未知错误';
+    elTreeStatus.textContent = prefix + '：' + m;
+    toast(prefix + '：' + m);
+  }
+  async function newNote() {
+    if (!ensureReady()) return;
+    if (!repo) { toast('笔记树尚未加载，请稍候再试'); return; }
+    var raw = prompt('笔记文件名（可含中文，不用写 .md；存放在' + (selectedFolder ? '「' + selectedFolder + '」' : '根目录') + '）', '');
+    if (raw == null) return;
+    var name = raw.trim().replace(/\.md$/i, '');
+    var err = validateSegment(name);
+    if (err) { toast(err); return; }
+    var rel = joinPath(selectedFolder, name);
+    if (repo.fileByRel[rel]) { toast('同名笔记已存在，请换个名字'); return; }
+    if (repo.folderSet[rel]) { toast('已有同名文件夹，请换个名字'); return; }
+    var title = name;
+    var content = buildMarkdown({ title: title, date: todayStr(), tags: [], body: '' }, { draft: true, extras: [] });
+    try {
+      setBusy(true, '新建草稿中…');
+      await commitChanges([{ path: postFile(rel), content: content }], 'note: 新建草稿《' + title + '》');
+    } catch (e) {
+      reportError('新建失败', e);
+      return;
+    } finally {
+      setBusy(false);
+    }
+    editingPath = rel;
+    currentDraft = true;
+    currentExtras = [];
+    await loadTree();
+    elTitle.value = title;
+    elDate.value = todayStr();
+    elTags.value = '';
+    elSlug.value = rel;
+    elBody.value = '';
+    elSaveState.textContent = '草稿已创建（draft: true），站点暂不展示';
+    updateEditBadge();
+    renderPreview();
+    renderTree();
+    progressHide();
     elTitle.focus();
+    elTitle.select();
+    toast('已新建草稿《' + title + '》');
+  }
+  async function newFolder() {
+    if (!ensureReady()) return;
+    if (!repo) { toast('笔记树尚未加载，请稍候再试'); return; }
+    var raw = prompt('新建文件夹名称（可含中文；存放在' + (selectedFolder ? '「' + selectedFolder + '」' : '根目录') + '）', '');
+    if (raw == null) return;
+    var name = raw.trim();
+    var err = validateSegment(name);
+    if (err) { toast(err); return; }
+    var relDir = joinPath(selectedFolder, name);
+    if (repo.folderSet[relDir]) { toast('文件夹已存在'); return; }
+    if (repo.fileByRel[relDir]) { toast('已有同名笔记，不能建同名文件夹'); return; }
+    try {
+      setBusy(true, '创建文件夹中…');
+      await commitChanges([{ path: POSTS_PREFIX + relDir + '/.gitkeep', content: '' }], 'note: 新建文件夹 ' + relDir);
+    } catch (e) {
+      reportError('新建文件夹失败', e);
+      return;
+    } finally {
+      setBusy(false);
+    }
+    var collapsed = loadCollapsed();
+    collapsed.delete(relDir);
+    collapsed.delete('');
+    saveCollapsed(collapsed);
+    selectedFolder = relDir;
+    await loadTree();
+    toast('已创建文件夹「' + name + '」');
+  }
+  async function renameFile(rel) {
+    var oldBase = baseOf(rel);
+    var raw = prompt('重命名笔记（不用写 .md；移动位置请拖拽）', oldBase);
+    if (raw == null) return;
+    var name = raw.trim().replace(/\.md$/i, '');
+    var err = validateSegment(name);
+    if (err) { toast(err); return; }
+    if (name === oldBase) return;
+    var newRel = joinPath(parentOf(rel), name);
+    if (repo.fileByRel[newRel]) { toast('同目录下已有同名笔记'); return; }
+    if (repo.folderSet[newRel]) { toast('已有同名文件夹，请换个名字'); return; }
+    if (!confirm('将「' + oldBase + '」改名为「' + name + '」？\n旧链接 /posts/' + rel + ' 会失效。')) return;
+    var entry = findFileByRel(rel);
+    try {
+      setBusy(true, '重命名中…');
+      var text = await fetchBlobText(entry.sha);
+      await commitChanges([
+        { path: postFile(rel), content: null },
+        { path: postFile(newRel), content: text }
+      ], 'note: 重命名 ' + rel + ' → ' + newRel);
+    } catch (e) {
+      reportError('重命名失败', e);
+      return;
+    } finally {
+      setBusy(false);
+    }
+    if (editingPath === rel) {
+      renameLocalDraft(rel, newRel);
+      editingPath = newRel;
+      elSlug.value = newRel;
+    }
+    await loadTree();
+    toast('已重命名为「' + name + '」');
+  }
+  async function renameFolder(oldRel) {
+    var oldName = baseOf(oldRel);
+    var raw = prompt('重命名文件夹（里面的笔记路径一起变）', oldName);
+    if (raw == null) return;
+    var name = raw.trim();
+    var err = validateSegment(name);
+    if (err) { toast(err); return; }
+    if (name === oldName) return;
+    var newRel = joinPath(parentOf(oldRel), name);
+    if (repo.folderSet[newRel]) { toast('同级已有同名文件夹'); return; }
+    if (repo.fileByRel[newRel]) { toast('已有同名笔记，请换个名字'); return; }
+    if (!confirm('将文件夹「' + oldRel + '」改名为「' + newRel + '」？\n里面所有笔记的链接都会变，旧链接失效。')) return;
+    var prefix = POSTS_PREFIX + oldRel + '/';
+    var members = repo.blobs.filter(function (b) { return b.path.indexOf(prefix) === 0; });
+    if (!members.length) { toast('文件夹是空的或未加载'); return; }
+    try {
+      setBusy(true, '移动文件夹中…');
+      var changes = [];
+      for (var i = 0; i < members.length; i++) {
+        var m = members[i];
+        var text = await fetchBlobText(m.sha);
+        var rest = m.path.slice(prefix.length);
+        changes.push({ path: m.path, content: null });
+        changes.push({ path: POSTS_PREFIX + newRel + '/' + rest, content: text });
+      }
+      await commitChanges(changes, 'note: 重命名文件夹 ' + oldRel + ' → ' + newRel);
+      if (editingPath && (editingPath === oldRel || editingPath.indexOf(oldRel + '/') === 0)) {
+        var next = newRel + editingPath.slice(oldRel.length);
+        renameLocalDraft(editingPath, next);
+        editingPath = next;
+        elSlug.value = next;
+      }
+      var oldCol = loadCollapsed(), nextCol = [];
+      oldCol.forEach(function (p) {
+        if (p === oldRel || p.indexOf(oldRel + '/') === 0) nextCol.push(newRel + p.slice(oldRel.length));
+        else nextCol.push(p);
+      });
+      saveCollapsed(new Set(nextCol));
+      if (selectedFolder === oldRel || selectedFolder.indexOf(oldRel + '/') === 0) {
+        selectedFolder = newRel + selectedFolder.slice(oldRel.length);
+      }
+    } catch (e) {
+      reportError('重命名文件夹失败', e);
+      return;
+    } finally {
+      setBusy(false);
+    }
+    await loadTree();
+    toast('文件夹已改名为「' + name + '」');
+  }
+  async function deleteNode(type, rel) {
+    if (!ensureReady()) return;
+    if (type === 'file') {
+      var entry = findFileByRel(rel);
+      var title = entry ? entry.title : baseOf(rel);
+      if (!confirm('删除《' + title + '》（' + rel + '）？\n文件会从仓库移除，链接立即失效，无法在页面里恢复。')) return;
+      try {
+        setBusy(true, '删除中…');
+        await commitChanges([{ path: postFile(rel), content: null }], 'note: 删除《' + title + '》');
+      } catch (e) {
+        reportError('删除失败', e);
+        return;
+      } finally {
+        setBusy(false);
+      }
+      dropLocalDraft(rel);
+      if (editingPath === rel) resetEditor();
+      await loadTree();
+      toast('已删除《' + title + '》');
+      return;
+    }
+    if (type === 'root') { toast('不能删除根目录'); return; }
+    if (type === 'dir') {
+      var prefix = POSTS_PREFIX + rel + '/';
+      var members = repo.blobs.filter(function (b) { return b.path.indexOf(prefix) === 0; });
+      var count = members.filter(function (b) {
+        return /\.md$/i.test(b.path) && baseOf(b.path).toLowerCase() !== 'index.md';
+      }).length;
+      if (!confirm('删除文件夹「' + rel + '」及其中 ' + count + ' 篇笔记？\n旧链接全部失效，无法在页面里恢复。')) return;
+      try {
+        setBusy(true, '删除中…');
+        var changes = members.map(function (b) { return { path: b.path, content: null }; });
+        await commitChanges(changes, 'note: 删除文件夹 ' + rel + '（' + count + ' 篇）');
+      } catch (e) {
+        reportError('删除失败', e);
+        return;
+      } finally {
+        setBusy(false);
+      }
+      if (editingPath && editingPath.indexOf(rel + '/') === 0) resetEditor();
+      if (selectedFolder === rel || selectedFolder.indexOf(rel + '/') === 0) selectedFolder = parentOf(rel);
+      await loadTree();
+      toast('已删除文件夹「' + rel + '」');
+    }
+  }
+  function renameNodePrompt(type, rel) {
+    if (!ensureReady()) return;
+    if (!repo) return;
+    if (type === 'file') renameFile(rel);
+    else if (type === 'dir') renameFolder(rel);
+  }
+  function deleteNodePrompt(type, rel) {
+    if (!ensureReady()) return;
+    if (!repo) return;
+    deleteNode(type, rel);
+  }
+
+  // ===== 树事件：点击 / 拖拽 =====
+  elTree.addEventListener('click', function (e) {
+    var row = e.target.closest ? e.target.closest('.t-row') : null;
+    if (!row) return;
+    var type = row.getAttribute('data-type');
+    var rel = row.getAttribute('data-path');
+    var actBtn = e.target.closest('button[data-act]');
+    if (actBtn) {
+      e.stopPropagation();
+      var act = actBtn.getAttribute('data-act');
+      if (act === 'rename') renameNodePrompt(type, rel);
+      else if (act === 'delete') deleteNodePrompt(type, rel);
+      return;
+    }
+    var toggle = e.target.closest('.t-toggle');
+    if (type === 'dir' || type === 'root') {
+      selectedFolder = type === 'root' ? '' : rel;
+      if (toggle) {
+        var collapsed = loadCollapsed();
+        var key = type === 'root' ? '' : rel;
+        if (collapsed.has(key)) collapsed.delete(key); else collapsed.add(key);
+        saveCollapsed(collapsed);
+      }
+      renderTree();
+      updateTreeStatusTarget();
+      return;
+    }
+    if (type === 'file') selectNote(rel);
   });
+  var dragRel = null;
+  function clearDragOver() {
+    var els = elTree.querySelectorAll('.drag-over');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('drag-over');
+  }
+  elTree.addEventListener('dragstart', function (e) {
+    var row = e.target.closest ? e.target.closest('.t-row.file') : null;
+    if (!row) return;
+    dragRel = row.getAttribute('data-path');
+    try {
+      e.dataTransfer.setData('text/plain', dragRel);
+      e.dataTransfer.effectAllowed = 'move';
+    } catch (err) {}
+  });
+  elTree.addEventListener('dragend', function () { dragRel = null; clearDragOver(); });
+  elTree.addEventListener('dragover', function (e) {
+    var row = e.target.closest ? e.target.closest('.t-row.folder, .t-row.root') : null;
+    if (!row || !dragRel) return;
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+    clearDragOver();
+    row.classList.add('drag-over');
+  });
+  elTree.addEventListener('dragleave', function (e) {
+    var row = e.target.closest ? e.target.closest('.t-row.folder, .t-row.root') : null;
+    if (row) row.classList.remove('drag-over');
+  });
+  elTree.addEventListener('drop', async function (e) {
+    var row = e.target.closest ? e.target.closest('.t-row.folder, .t-row.root') : null;
+    if (!row) return;
+    e.preventDefault();
+    var src = dragRel || (e.dataTransfer && e.dataTransfer.getData('text/plain')) || '';
+    dragRel = null;
+    clearDragOver();
+    if (!src || !repo) return;
+    var targetDir = row.getAttribute('data-type') === 'root' ? '' : row.getAttribute('data-path');
+    if (parentOf(src) === targetDir) { toast('已经在这个文件夹里了'); return; }
+    if (targetDir === src || targetDir.indexOf(src + '/') === 0) return;
+    var newRel = joinPath(targetDir, baseOf(src));
+    if (repo.fileByRel[newRel]) { toast('目标文件夹已有同名笔记「' + baseOf(src) + '」'); return; }
+    if (repo.folderSet[newRel]) { toast('目标位置存在同名文件夹'); return; }
+    var entry = findFileByRel(src);
+    if (!entry) return;
+    if (!confirm('把《' + entry.title + '》移动到「' + (targetDir || '根目录') + '」？\n链接会变为 /posts/' + newRel + '，旧链接失效。')) return;
+    if (!ensureReady()) return;
+    try {
+      setBusy(true, '移动中…');
+      var text = await fetchBlobText(entry.sha);
+      await commitChanges([
+        { path: postFile(src), content: null },
+        { path: postFile(newRel), content: text }
+      ], 'note: 移动 ' + src + ' → ' + newRel);
+    } catch (err) {
+      reportError('移动失败', err);
+      return;
+    } finally {
+      setBusy(false);
+    }
+    if (editingPath === src) {
+      renameLocalDraft(src, newRel);
+      editingPath = newRel;
+      elSlug.value = newRel;
+    }
+    await loadTree();
+    toast('已移动到「' + (targetDir || '根目录') + '」');
+  });
+  $('treeRefresh').addEventListener('click', function () { if (ensureReady()) loadTree(); });
+  $('btnNewNote').addEventListener('click', newNote);
+  $('btnNewFolder').addEventListener('click', newFolder);
+
+  // ===== 导入 Markdown (.md 文件 / 整个文件夹递归) =====
+  $('btnImportFiles').addEventListener('click', function () {
+    if (!ensureReady()) return;
+    if (!repo) { toast('笔记树尚未加载，请稍候'); return; }
+    elFileInput.click();
+  });
+  $('btnImportDir').addEventListener('click', function () {
+    if (!ensureReady()) return;
+    if (!repo) { toast('笔记树尚未加载，请稍候'); return; }
+    elDirInput.click();
+  });
+  elFileInput.addEventListener('change', function () {
+    var files = Array.from(elFileInput.files || []);
+    elFileInput.value = '';
+    handleImport(files, false);
+  });
+  elDirInput.addEventListener('change', function () {
+    var files = Array.from(elDirInput.files || []);
+    elDirInput.value = '';
+    handleImport(files, true);
+  });
+  function ensureFrontmatter(raw, fileName, mtime) {
+    var s = String(raw || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (/^---\n[\s\S]*?\n---\s*\n?/.test(s)) {
+      return s.replace(/\s+$/, '') + '\n';
+    }
+    var base = String(fileName || 'note').replace(/\.md$/i, '');
+    var hm = s.match(/^\s*#\s+(.+)$/m);
+    var title = hm ? hm[1].trim() : base;
+    var date = dateFromMs(mtime);
+    var body = s;
+    if (!hm) body = '# ' + title + '\n\n' + body.replace(/^\s+/, '');
+    return '---\n' +
+      'title: ' + JSON.stringify(title) + '\n' +
+      'date: ' + date + '\n' +
+      'tags: []\n' +
+      'draft: true\n' +
+      '---\n\n' + body.replace(/\s+$/, '') + '\n';
+  }
+  async function handleImport(fileList, isDir) {
+    if (!getToken()) { openToken(); return; }
+    if (!repo) { toast('笔记树尚未加载，请稍候'); return; }
+    if (busy) { toast('正在处理上一个操作，请稍候'); return; }
+    var all = (fileList || []).filter(function (f) { return /\.md$/i.test(f.name); });
+    if (!all.length) { toast('没有可导入的 .md 文件'); return; }
+    var plan = [], problems = [];
+    for (var i = 0; i < all.length; i++) {
+      var f = all[i];
+      var relIn = isDir ? (f.webkitRelativePath || f.name) : f.name;
+      var segs = relIn.replace(/\\/g, '/').split('/').filter(Boolean);
+      var cleaned = [], ok = true;
+      for (var s = 0; s < segs.length; s++) {
+        var seg = segs[s];
+        if (s === segs.length - 1) seg = seg.replace(/\.md$/i, '');
+        var err = validateSegment(seg);
+        if (err) { problems.push(relIn + '：' + err); ok = false; break; }
+        cleaned.push(seg);
+      }
+      if (!ok) continue;
+      var relFromPosts = joinPath(selectedFolder, cleaned.join('/'));
+      var conflict = false;
+      for (var di = 0; di < cleaned.length; di++) {
+        var prefixPath = joinPath(selectedFolder, cleaned.slice(0, di + 1).join('/'));
+        if (repo.folderSet[prefixPath] || (di < cleaned.length - 1 && repo.fileByRel[prefixPath])) conflict = true;
+      }
+      if (conflict) { problems.push(relIn + '：与现有文件/文件夹冲突'); continue; }
+      plan.push({ file: f, rel: relFromPosts, original: relIn });
+    }
+    if (!plan.length) { toast(problems[0] || '没有可用文件'); return; }
+    var existing = plan.filter(function (p) { return repo.fileByRel[p.rel]; });
+    if (existing.length) {
+      var names = existing.slice(0, 8).map(function (p) { return p.rel + '.md'; }).join('\n');
+      if (!confirm('以下 ' + existing.length + ' 个文件已存在，继续将覆盖：\n' + names +
+        (existing.length > 8 ? '\n…' : '') + '\n\n确定覆盖吗？')) return;
+    }
+    var changes = [];
+    try {
+      setBusy(true, '读取并准备 ' + plan.length + ' 个文件…');
+      // 检查已存在的 frontmatter 情况，用于导入结果提示
+      for (var k = 0; k < plan.length; k++) {
+        var text = await plan[k].file.text();
+        var finalText = ensureFrontmatter(text, plan[k].file.name, plan[k].file.lastModified);
+        changes.push({ path: postFile(plan[k].rel), content: finalText });
+      }
+      setBusy(true, '提交 ' + changes.length + ' 个文件…');
+      await commitChanges(changes, 'note: 导入 ' + changes.length + ' 篇 Markdown' + (isDir ? '（文件夹）' : ''));
+    } catch (e) {
+      reportError('导入失败', e);
+      return;
+    } finally {
+      setBusy(false);
+    }
+    plan.forEach(function (p) { dropLocalDraft(p.rel); });
+    await loadTree();
+    toast('已导入 ' + plan.length + ' 篇' + (problems.length ? '，跳过 ' + problems.length + ' 个' : ''));
+    if (problems.length) elTreeStatus.textContent = '部分跳过：' + problems.slice(0, 2).join('；');
+  }
 
   // ===== 轻量 Markdown 预览（零依赖）=====
   function esc(s) {
@@ -789,12 +1552,8 @@
   }
 
   // ===== 表单事件 =====
-  [elTitle, elSlug, elDate, elTags, elBody].forEach(function (el) {
+  [elTitle, elDate, elTags, elBody].forEach(function (el) {
     el.addEventListener('input', function () {
-      if (el === elSlug) {
-        var ok = !el.value || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(el.value);
-        el.classList.toggle('invalid', !ok);
-      }
       saveDraftSoon();
       renderPreview();
     });
@@ -809,46 +1568,20 @@
       renderPreview();
     }
   });
+  $('clearDraft').addEventListener('click', async function () {
+    if (!editingPath) {
+      resetEditor();
+      toast('表单已清空');
+      return;
+    }
+    if (!confirm('丢弃《' + (elTitle.value.trim() || baseOf(editingPath)) + '》的本机未发布改动，并重新载入仓库版本？')) return;
+    var rel = editingPath;
+    dropLocalDraft(rel);
+    editingPath = null;
+    await selectNote(rel);
+  });
 
-  // ===== 校验 & 生成内容 =====
-  function validate() {
-    var title = elTitle.value.trim();
-    var slug = elSlug.value.trim();
-    var date = elDate.value;
-    var body = elBody.value.trim();
-    if (!getToken()) { openToken(); throw new Error('还没有配置 Token，先在右上角「Token 设置」里粘贴并保存。'); }
-    if (!title) { elTitle.focus(); throw new Error('标题不能为空'); }
-    if (!slug) { elSlug.focus(); throw new Error('slug 不能为空，例如 java-note'); }
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) { elSlug.focus(); throw new Error('slug 只能是小写字母、数字和连字符，且不能以连字符开头/结尾'); }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { elDate.focus(); throw new Error('日期格式应为 YYYY-MM-DD'); }
-    if (!body) { elBody.focus(); throw new Error('正文不能为空'); }
-    var tags = parseTags(elTags.value);
-    return { title: title, slug: slug, date: date, body: body, tags: tags };
-  }
-  function parseTags(s) {
-    return String(s || '').split(/[,，]/).map(function (t) { return t.trim(); }).filter(Boolean);
-  }
-  function openToken() {
-    elTokenPanel.classList.add('open');
-    elTokenInput.value = getToken();
-    elTokenInput.focus();
-  }
-  function buildMarkdown(d) {
-    // YAML 字符串统一用双引号包裹（JSON 字符串是合法 YAML），避免冒号/引号/中文标点把 frontmatter 弄坏
-    var lines = [];
-    lines.push('---');
-    lines.push('title: ' + JSON.stringify(d.title));
-    lines.push('date: ' + d.date);
-    lines.push('tags: [' + d.tags.map(function (t) { return JSON.stringify(t); }).join(', ') + ']');
-    lines.push('---');
-    lines.push('');
-    lines.push('# ' + d.title);
-    lines.push('');
-    lines.push(d.body);
-    lines.push('');
-    return lines.join('\n');
-  }
-  // ===== 已有文章：解析、列表、载入 =====
+  // ===== 解析 / 生成 Markdown =====
   function unquoteYaml(v) {
     v = String(v == null ? '' : v).trim();
     if (/^".*"$/.test(v)) {
@@ -859,13 +1592,13 @@
   }
   function parsePost(md) {
     md = String(md || '').replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
-    var out = { title: '', date: '', tags: [], body: '' };
+    var out = { title: '', date: '', tags: [], body: '', draft: false, extras: [] };
     var body = md;
     var fm = md.match(/^---\n([\s\S]*?)\n---\n?/);
     if (fm) {
       fm[1].split('\n').forEach(function (line) {
         var i = line.indexOf(':');
-        if (i < 0) return;
+        if (i < 0) { if (line.trim()) out.extras.push(line); return; }
         var k = line.slice(0, i).trim();
         var v = line.slice(i + 1).trim();
         if (k === 'title') out.title = unquoteYaml(v);
@@ -874,6 +1607,10 @@
           out.tags = v.replace(/^\[|\]$/g, '').split(',')
             .map(function (t) { return unquoteYaml(t).trim(); })
             .filter(Boolean);
+        } else if (k === 'draft') {
+          out.draft = /^(['"]?)true\1$/i.test(v);
+        } else {
+          out.extras.push(line);
         }
       });
       body = md.slice(fm[0].length);
@@ -886,128 +1623,36 @@
     out.body = body.replace(/^\s*#\s+[^\n]*\n+/, '').replace(/^\s+/, '').replace(/\s+$/, '');
     return out;
   }
-  function updateEditBadge() {
-    if (editingSlug) {
-      elEditBadge.textContent = '正在编辑 /posts/' + editingSlug + ' · 发布将覆盖';
-      elEditBadge.classList.add('editing');
-    } else {
-      elEditBadge.textContent = '新建文章';
-      elEditBadge.classList.remove('editing');
-    }
+  function parseTags(s) {
+    return String(s || '').split(/[,，]/).map(function (t) { return t.trim(); }).filter(Boolean);
   }
-  function enterNewMode() {
-    editingSlug = null;
-    elSlug.readOnly = false;
-    elTitle.value = ''; elSlug.value = ''; elTags.value = ''; elBody.value = ''; elDate.value = todayStr();
-    elSlug.classList.remove('invalid');
-    updateEditBadge();
-    elPostSelect.value = '';
-    saveDraftSoon();
-    renderPreview();
-    elTitle.focus();
+  function buildMarkdown(d, opts) {
+    opts = opts || {};
+    // YAML 字符串统一用双引号包裹（JSON 字符串是合法 YAML），避免冒号/引号/中文标点把 frontmatter 弄坏
+    var lines = [];
+    lines.push('---');
+    lines.push('title: ' + JSON.stringify(d.title));
+    lines.push('date: ' + d.date);
+    lines.push('tags: [' + d.tags.map(function (t) { return JSON.stringify(t); }).join(', ') + ']');
+    if (opts.draft) lines.push('draft: true');
+    (opts.extras || []).forEach(function (l) { lines.push(l); });
+    lines.push('---');
+    lines.push('');
+    lines.push('# ' + d.title);
+    lines.push('');
+    lines.push(d.body == null ? '' : d.body);
+    lines.push('');
+    return lines.join('\n');
   }
-  async function fetchPostList() {
-    if (!getToken()) {
-      elPostSelect.innerHTML = '';
-      var o0 = document.createElement('option');
-      o0.value = ''; o0.textContent = '＋ 新建文章（配置 Token 后可载入已有文章）';
-      elPostSelect.appendChild(o0);
-      return;
-    }
-    try {
-      var arr = await gh('/repos/' + OWNER + '/' + REPO + '/contents/blog/posts?ref=' + BRANCH);
-      if (!Array.isArray(arr)) return;
-      var files = arr.filter(function (f) {
-        return f.type === 'file' && /\.md$/.test(f.name) && f.name !== 'index.md';
-      });
-      var items = [];
-      for (var k = 0; k < files.length; k++) {
-        var slug = files[k].name.replace(/\.md$/, '');
-        var title = slug;
-        try {
-          var f = await gh('/repos/' + OWNER + '/' + REPO + '/contents/blog/posts/' + encodeURIComponent(files[k].name) + '?ref=' + BRANCH);
-          var p = parsePost(b64ToUtf8(f.content));
-          if (p.title) title = p.title;
-        } catch (e) { /* 单篇读取失败用 slug 兜底 */ }
-        items.push({ slug: slug, title: title });
-      }
-      items.sort(function (a, b) { return a.slug.localeCompare(b.slug); });
-      elPostSelect.innerHTML = '';
-      var o = document.createElement('option');
-      o.value = ''; o.textContent = '＋ 新建文章';
-      elPostSelect.appendChild(o);
-      items.forEach(function (it) {
-        var op = document.createElement('option');
-        op.value = it.slug;
-        op.textContent = it.title + '   /' + it.slug;
-        elPostSelect.appendChild(op);
-      });
-      elPostSelect.value = editingSlug || '';
-    } catch (e) {
-      // token 失效等：保留当前下拉，不打断编辑
-    }
-  }
-  async function loadPost(slug) {
-    try {
-      var f = await gh('/repos/' + OWNER + '/' + REPO + '/contents/blog/posts/' + encodeURIComponent(slug + '.md') + '?ref=' + BRANCH);
-      var p = parsePost(b64ToUtf8(f.content));
-      elTitle.value = p.title || slug;
-      elDate.value = /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : todayStr();
-      elTags.value = p.tags.join(', ');
-      elSlug.value = slug;
-      elBody.value = p.body;
-      editingSlug = slug;
-      elSlug.readOnly = true;
-      elSlug.classList.remove('invalid');
-      updateEditBadge();
-      saveDraftSoon();
-      renderPreview();
-      toast('已载入 /posts/' + slug);
-    } catch (e) {
-      toast('载入失败：' + (e.message || '未知错误'));
-      elPostSelect.value = editingSlug || '';
-    }
-  }
-  elPostSelect.addEventListener('change', function () {
-    var slug = elPostSelect.value;
-    if (!slug) { enterNewMode(); return; }
-    loadPost(slug);
-  });
-  $('reloadPosts').addEventListener('click', function () { fetchPostList(); });
-
-  function insertSidebarItem(configText, d) {
-    var slugRe = d.slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    var linkRe = new RegExp("link:\\s*['\"]/posts/" + slugRe + "['\"]");
-    var lines = configText.split('\n');
-    var textEsc = d.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    var slugEsc = d.slug.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    var itemCore = "{ text: '" + textEsc + "', link: '/posts/" + slugEsc + "' }";
-
-    // 已有同链接的侧栏项（覆盖更新场景）：同步标题文字，不重复插
-    for (var j = 0; j < lines.length; j++) {
-      if (!linkRe.test(lines[j])) continue;
-      var em = lines[j].match(/^([ \t]*)\{[^}]*\}\s*(,?)\s*$/);
-      if (!em) continue;
-      var rebuilt = em[1] + itemCore + em[2];
-      if (rebuilt === lines[j]) return { text: configText, changed: false };
-      lines[j] = rebuilt;
-      return { text: lines.join('\n'), changed: true };
-    }
-
-    // 新文章：插在「全部文章」之后
-    var idx = -1, indent = '';
-    for (var i = 0; i < lines.length; i++) {
-      var m = lines[i].match(/^([ \t]*)\{\s*text:\s*['"]全部文章['"]\s*,\s*link:\s*['"]\/posts\/['"]\s*\}\s*,?\s*$/);
-      if (m) { idx = i; indent = m[1]; break; }
-    }
-    if (idx === -1) {
-      throw new Error('在 ' + CONFIG_PATH + ' 里没找到「全部文章」侧栏项，为防止改坏配置已中止，未提交任何内容。');
-    }
-    if (!/,\s*$/.test(lines[idx].replace(/\s+$/, ''))) {
-      lines[idx] = lines[idx].replace(/\s+$/, '') + ',';
-    }
-    lines.splice(idx + 1, 0, indent + itemCore + ',');
-    return { text: lines.join('\n'), changed: true };
+  function validate() {
+    if (!editingPath) throw new Error('请先在左侧选择或新建一篇笔记');
+    var title = elTitle.value.trim();
+    var date = elDate.value;
+    var body = elBody.value.trim();
+    if (!title) { elTitle.focus(); throw new Error('标题不能为空'); }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { elDate.focus(); throw new Error('日期格式应为 YYYY-MM-DD'); }
+    if (!body) { elBody.focus(); throw new Error('正文不能为空'); }
+    return { title: title, date: date, body: body, tags: parseTags(elTags.value) };
   }
 
   // ===== GitHub API =====
@@ -1034,6 +1679,7 @@
           if (res.status === 401) hint = '（Token 无效或已过期，点右上角「Token 设置」换一个）';
           else if (res.status === 403) hint = '（Token 权限不足或触发限流，确认 Contents 是 Read and write）';
           else if (res.status === 404) hint = '（路径不存在或无权限）';
+          else if (res.status === 422) hint = '（分支可能刚被其他操作更新，请刷新后重试）';
           var err = new Error(msg + hint);
           err.status = res.status;
           throw err;
@@ -1048,9 +1694,38 @@
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder('utf-8').decode(bytes);
   }
+  // 一次提交完成所有增/改/删（content: null 表示删除），避免多次触发 Actions
+  async function commitChanges(changes, message) {
+    var ref = await gh('/repos/' + OWNER + '/' + REPO + '/git/ref/heads/' + BRANCH);
+    var parentSha = (ref.object && ref.object.sha) || ref.sha;
+    if (!parentSha) throw new Error('取不到 main 分支最新提交');
+    var commitObj = await gh('/repos/' + OWNER + '/' + REPO + '/git/commits/' + parentSha);
+    var entries = [];
+    for (var i = 0; i < changes.length; i++) {
+      var ch = changes[i];
+      if (ch.content === null) {
+        entries.push({ path: ch.path, mode: '100644', type: 'blob', sha: null });
+      } else {
+        var blob = await gh('/repos/' + OWNER + '/' + REPO + '/git/blobs', {
+          method: 'POST', body: { content: ch.content, encoding: 'utf-8' }
+        });
+        entries.push({ path: ch.path, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+    }
+    var newTree = await gh('/repos/' + OWNER + '/' + REPO + '/git/trees', {
+      method: 'POST', body: { base_tree: commitObj.tree.sha, tree: entries }
+    });
+    var newCommit = await gh('/repos/' + OWNER + '/' + REPO + '/git/commits', {
+      method: 'POST', body: { message: message, tree: newTree.sha, parents: [parentSha] }
+    });
+    await gh('/repos/' + OWNER + '/' + REPO + '/git/refs/heads/' + BRANCH, {
+      method: 'PATCH', body: { sha: newCommit.sha, force: false }
+    });
+    return newCommit.sha;
+  }
 
   // ===== 进度 UI =====
-  var STEP_NAMES = ['校验内容', '读取仓库与侧栏', '写入文章与侧栏（一次提交）', '等待 GitHub Actions 构建部署'];
+  var STEP_NAMES = ['校验内容', '写入仓库（一次提交）', '等待 GitHub Actions 构建部署'];
   var stepState = [];
   function resetSteps() {
     stepState = STEP_NAMES.map(function () { return 'wait'; });
@@ -1061,6 +1736,7 @@
     elMsg.innerHTML = '';
   }
   function setStep(i, state, detail) {
+    if (!elSteps.querySelector('li[data-i="' + i + '"]')) return;
     stepState[i] = state;
     var li = elSteps.querySelector('li[data-i="' + i + '"]');
     if (!li) return;
@@ -1069,120 +1745,63 @@
     if (detail) li.querySelector('span:last-child').textContent = STEP_NAMES[i] + ' — ' + detail;
   }
   function setMsg(html) { elMsg.innerHTML = html; }
-
-  var publishing = false;
   function setPublishing(v) {
     publishing = v;
     elPublish.disabled = v;
-    elPublish.textContent = v ? '发布中…' : '一键发布';
+    elPublish.textContent = v ? '发布中…' : (currentDraft ? '正式发布' : '一键发布');
   }
 
-  // ===== 发布主流程 =====
+  // ===== 发布主流程（把当前笔记写入仓库并去掉 draft）=====
   async function publish() {
     if (publishing) return;
+    if (busy) { toast('正在处理上一个操作，请稍候'); return; }
+    if (!getToken()) { openToken(); toast('先配置 Token'); return; }
     resetSteps();
     setPublishing(true);
     try {
-      // 1. 校验
       setStep(0, 'run');
       var d = validate();
       setStep(0, 'ok');
-      var mdText = buildMarkdown(d);
-      var postPath = POSTS_DIR + d.slug + '.md';
+      var wasDraft = currentDraft;
+      var content = buildMarkdown(d, { draft: false, extras: currentExtras });
+      var rel = editingPath;
+      var commitMsg = (wasDraft ? 'post: 正式发布《' : 'post: 更新《') + d.title + '》';
 
-      // 2. 读取仓库现状
-      setStep(1, 'run', '读取 main 与 config.mts');
-      var ref = await gh('/repos/' + OWNER + '/' + REPO + '/git/ref/heads/' + BRANCH);
-      var parentSha = (ref.object && ref.object.sha) || ref.sha;
-      if (!parentSha) throw new Error('取不到 main 分支最新提交');
-      var commitObj = await gh('/repos/' + OWNER + '/' + REPO + '/git/commits/' + parentSha);
-      var baseTree = commitObj.tree.sha;
+      setStep(1, 'run', '提交 ' + rel + '.md');
+      var sha = await commitChanges([{ path: postFile(rel), content: content }], commitMsg);
+      setStep(1, 'ok', sha.slice(0, 7));
+      currentDraft = false;
+      dropLocalDraft(rel);
+      updateEditBadge();
+      elSaveState.textContent = '已提交，等待部署…';
+      setMsg('已提交 <code>' + sha.slice(0, 7) + '</code>（' + esc(commitMsg) + '）。');
 
-      var cfgFile = await gh('/repos/' + OWNER + '/' + REPO + '/contents/' + CONFIG_PATH + '?ref=' + encodeURIComponent(parentSha));
-      var cfgText = b64ToUtf8(cfgFile.content);
-      var ins = insertSidebarItem(cfgText, d);
-
-      // 是否已存在同篇文章
-      var exists = false;
-      try {
-        await gh('/repos/' + OWNER + '/' + REPO + '/contents/' + postPath.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(parentSha));
-        exists = true;
-      } catch (e) { if (e.status !== 404) throw e; }
-      if (exists) {
-        var sideNote = ins.changed
-          ? (editingSlug ? '，并同步更新侧栏标题' : '，并在侧栏补一行')
-          : '（侧栏已有该项，无改动）';
-        if (!confirm('/posts/' + d.slug + ' 已存在，继续会覆盖原文章' + sideNote + '。\n\n确定覆盖吗？')) {
-          setStep(1, 'fail', '已取消');
-          setMsg('已取消，未做任何提交。');
-          setPublishing(false);
-          return;
-        }
-      }
-      setStep(1, 'ok', exists ? '覆盖已有文章' : '新文章');
-
-      // 3. 一次提交：md + config.mts
-      setStep(2, 'run', '创建 blob / tree / commit');
-      var mdBlob = await gh('/repos/' + OWNER + '/' + REPO + '/git/blobs', {
-        method: 'POST', body: { content: mdText, encoding: 'utf-8' }
-      });
-      var treeChanges = [{ path: postPath, mode: '100644', type: 'blob', sha: mdBlob.sha }];
-      if (ins.changed) {
-        var cfgBlob = await gh('/repos/' + OWNER + '/' + REPO + '/git/blobs', {
-          method: 'POST', body: { content: ins.text, encoding: 'utf-8' }
-        });
-        treeChanges.push({ path: CONFIG_PATH, mode: '100644', type: 'blob', sha: cfgBlob.sha });
-      }
-      var newTree = await gh('/repos/' + OWNER + '/' + REPO + '/git/trees', {
-        method: 'POST', body: { base_tree: baseTree, tree: treeChanges }
-      });
-      var commitMsg = (exists ? 'post: 更新《' : 'post: ') + d.title + '》';
-      var newCommit = await gh('/repos/' + OWNER + '/' + REPO + '/git/commits', {
-        method: 'POST', body: { message: commitMsg, tree: newTree.sha, parents: [parentSha] }
-      });
-      await gh('/repos/' + OWNER + '/' + REPO + '/git/refs/heads/' + BRANCH, {
-        method: 'PATCH', body: { sha: newCommit.sha, force: false }
-      });
-      setStep(2, 'ok', newCommit.sha.slice(0, 7));
-      setMsg('已提交 <code>' + newCommit.sha.slice(0, 7) + '</code>（' + esc(commitMsg) + '）。');
-
-      // 4. 轮询 Actions
-      setStep(3, 'run', '等待工作流启动');
-      var run = await waitForRun(newCommit.sha);
+      setStep(2, 'run', '等待工作流启动');
+      var run = await waitForRun(sha);
       if (!run) {
-        setStep(3, 'fail', '超时未检测到工作流');
+        setStep(2, 'fail', '超时未检测到工作流');
         setMsg('提交成功，但 1 分钟内没查到对应的 Actions 运行。可到 <a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noreferrer">Actions 页面</a> 手动确认。');
         return;
       }
-      var final = await pollRun(run.id, newCommit.sha);
+      var final = await pollRun(run.id, sha);
       if (final && final.conclusion === 'success') {
-        setStep(3, 'ok', '已上线');
-        setMsg('<span class="ok">部署成功，文章已上线：</span><br><a href="' + SITE + '/posts/' + d.slug + '" target="_blank" rel="noreferrer">' + SITE + '/posts/' + d.slug + '</a><br>'
+        setStep(2, 'ok', '已上线');
+        setMsg('<span class="ok">部署成功，文章已上线：</span><br><a href="' + SITE + '/posts/' + encPath(rel) + '" target="_blank" rel="noreferrer">' + SITE + '/posts/' + esc(rel) + '</a><br>'
           + '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions/runs/' + run.id + '" target="_blank" rel="noreferrer">查看构建日志</a>');
         toast('已上线！');
-        localStorage.removeItem(K_DRAFT);
-        elSaveState.textContent = '已发布，本地草稿已清除';
-        // 发布后自动进入该文章的编辑态，后续改动直接再点一键发布即可
-        editingSlug = d.slug;
-        elSlug.readOnly = true;
-        updateEditBadge();
-        fetchPostList();
+        elSaveState.textContent = '已发布';
+        loadTree();
       } else if (final && final.conclusion) {
-        setStep(3, 'fail', '构建' + (final.conclusion === 'failure' ? '失败' : '结束：' + final.conclusion));
+        setStep(2, 'fail', '构建' + (final.conclusion === 'failure' ? '失败' : '结束：' + final.conclusion));
         setMsg('<span class="bad">Actions 构建未成功（' + esc(final.conclusion) + '），文章可能没上线。</span><br>'
           + '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions/runs/' + run.id + '" target="_blank" rel="noreferrer">打开构建日志看原因</a>');
       } else {
-        setStep(3, 'fail', '等待超时');
+        setStep(2, 'fail', '等待超时');
         setMsg('构建还在跑（超过 5 分钟），提交已经成功。稍后到 <a href="https://github.com/' + OWNER + '/' + REPO + '/actions/runs/' + run.id + '" target="_blank" rel="noreferrer">构建页面</a> 查看结果。');
       }
     } catch (e) {
-      // 找到第一个未完成的步骤标失败
       for (var i = 0; i < stepState.length; i++) {
-        if (stepState[i] === 'run' || stepState[i] === 'wait') {
-          // 仅 fail 当前处于 run 的步骤；等待中的后续步骤保持原样
-          if (stepState[i] === 'run') setStep(i, 'fail');
-          break;
-        }
+        if (stepState[i] === 'run') { setStep(i, 'fail'); break; }
       }
       setMsg('<span class="bad">发布失败：</span>' + esc(e.message || String(e)));
       toast('发布失败：' + (e.message || '未知错误'));
@@ -1190,11 +1809,11 @@
       setPublishing(false);
     }
   }
+  elPublish.addEventListener('click', publish);
 
+  // ===== 轮询 Actions（仓库公开，读运行状态不需 token）=====
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
   async function fetchRuns(sha) {
-    // 仓库公开，查 Actions 状态不需要 token，避免 token 少权限
     var res = await fetch(API + '/repos/' + OWNER + '/' + REPO + '/actions/runs?head_sha=' + sha + '&per_page=5', {
       headers: { 'Accept': 'application/vnd.github+json' }, cache: 'no-store'
     });
@@ -1215,22 +1834,22 @@
       var r = await fetchRuns(sha);
       if (r) {
         if (r.status === 'completed') return r;
-        setStep(3, 'run', r.status === 'in_progress' ? '构建部署中…' : '排队中…');
+        setStep(2, 'run', r.status === 'in_progress' ? '构建部署中…' : '排队中…');
       }
       await sleep(10000);
     }
     return null;
   }
 
-  elPublish.addEventListener('click', publish);
-
   // ===== 初始化 =====
-  restoreDraft();
+  elDate.value = todayStr();
   refreshTokenUI();
   updateEditBadge();
+  renderTreeEmpty(getToken() ? '正在加载笔记树…' : '配置 Token 后加载笔记树');
   renderPreview();
-  fetchPostList();
+  loadTree();
 })();
+
 </script>
 </body>
 </html>

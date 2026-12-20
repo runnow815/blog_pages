@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 // GitHub Actions 中构建时使用仓库子路径（项目站点）；本地开发与自定义域名使用根路径
@@ -8,9 +11,93 @@ const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? ''
 const base = isGitHubActions && repoName ? `/${repoName}/` : '/'
 const faviconHref = `${base}favicon.svg`
 
+// ===== 笔记文件树 → 自动侧栏（同源扫描 blog/posts；draft: true 的草稿不构建、不上线）=====
+type TreeItem =
+  | { text: string; link: string }
+  | { text: string; collapsed: boolean; items: TreeItem[] }
+
+const POSTS_DIR = fileURLToPath(new URL('../posts', import.meta.url))
+const draftExcludes: string[] = []
+
+function stripBom(s: string): string {
+  return s.charCodeAt(0) === 0xfeff ? s.slice(1) : s
+}
+function unquoteYaml(v: string): string {
+  v = v.trim()
+  if (/^".*"$/.test(v)) {
+    try { return JSON.parse(v) } catch { return v.slice(1, -1) }
+  }
+  if (/^'.*'$/.test(v)) return v.slice(1, -1).replace(/\\'/g, "'")
+  return v
+}
+function readPostMeta(abs: string): { title: string; draft: boolean } {
+  const raw = stripBom(fs.readFileSync(abs, 'utf8')).replace(/\r\n?/g, '\n')
+  const fmM = raw.match(/^---\n([\s\S]*?)\n---\n?/)
+  let title = ''
+  let draft = false
+  let body = raw
+  if (fmM) {
+    body = raw.slice(fmM[0].length)
+    for (const line of fmM[1].split('\n')) {
+      const i = line.indexOf(':')
+      if (i < 0) continue
+      const k = line.slice(0, i).trim()
+      const v = line.slice(i + 1).trim()
+      if (k === 'title') title = unquoteYaml(v)
+      else if (k === 'draft') draft = /^(['"]?)true\1$/i.test(v)
+    }
+  }
+  if (!title) {
+    const h = body.match(/^\s*#\s+(.+)$/m)
+    title = h ? h[1].trim() : path.basename(abs, '.md')
+  }
+  return { title, draft }
+}
+function scanPosts(dirAbs: string, rel: string, items: TreeItem[]): void {
+  let entries: fs.Dirent[]
+  try {
+    entries = fs.readdirSync(dirAbs, { withFileTypes: true })
+  } catch {
+    return
+  }
+  const folders: TreeItem[] = []
+  const files: Array<{ text: string; link: string; sort: string }> = []
+  for (const e of entries) {
+    if (e.name.startsWith('.')) continue
+    if (e.isDirectory()) {
+      const subRel = rel ? `${rel}/${e.name}` : e.name
+      const sub: TreeItem[] = []
+      scanPosts(path.join(dirAbs, e.name), subRel, sub)
+      if (sub.length) folders.push({ text: e.name, collapsed: false, items: sub })
+    } else if (e.isFile() && e.name.toLowerCase().endsWith('.md') && e.name !== 'index.md') {
+      const meta = readPostMeta(path.join(dirAbs, e.name))
+      const relDir = rel ? `${rel}/` : ''
+      if (meta.draft) {
+        draftExcludes.push(`posts/${relDir}${e.name}`)
+        continue
+      }
+      files.push({
+        text: meta.title,
+        link: `/posts/${relDir}${e.name.replace(/\.md$/i, '')}`,
+        sort: e.name
+      })
+    }
+  }
+  const collator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' })
+  folders.sort((a, b) => collator.compare(a.text, b.text))
+  files.sort((a, b) => collator.compare(a.sort, b.sort))
+  items.push(...folders)
+  for (const f of files) items.push({ text: f.text, link: f.link })
+}
+const postSidebar: TreeItem[] = []
+scanPosts(POSTS_DIR, '', postSidebar)
+
 export default defineConfig({
   // 站点基础路径
   base,
+
+  // 草稿（draft: true）从构建中排除：不生成页面、不进搜索
+  srcExclude: draftExcludes,
 
    // 站点信息
   lang: 'zh-CN',
@@ -52,19 +139,7 @@ export default defineConfig({
     ],
 
     sidebar: {
-      '/posts/': [
-        {
-          text: '文章',
-          items: [
-            { text: '全部文章', link: '/posts/' },
-            { text: '一键发布test', link: '/posts/test' },
-            { text: 'Hello World：博客开篇', link: '/posts/hello-world' },
-            { text: '夜间阅读：赛博朋克霓虹风配色实践', link: '/posts/dark-tech-night' },
-            { text: '样式与写作说明书', link: '/posts/style-guide' },
-            { text: '第一次博客', link: '/posts/first-post' }
-          ]
-        }
-      ]
+      '/posts/': [{ text: '全部文章', link: '/posts/' }, ...postSidebar]
     },
 
     socialLinks: [{ icon: 'github', link: 'https://github.com/runnow815' }],
