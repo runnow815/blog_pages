@@ -18,7 +18,7 @@ const CONFIG = {
   accountName: '朝码夕敲',
   biz: 'MzY4OTMwMDMyOA==',
   albumId: '4716022051625598977',
-  postsRel: 'blog/posts',
+  postsRel: 'blog/posts/日常记录', // 同步来的文章统一放进「日常记录」分类
   imagesRel: 'blog/public/images/posts',
   tags: ['公众号'],
   stateFile: path.join(__dirname, 'state.json')
@@ -557,6 +557,30 @@ function setOutput(kv) {
   else console.log(txt.trim());
 }
 
+/** 在 blog/posts 下递归找同名文章（发布页可能把它移进了任意分类文件夹） */
+function findExistingPostFile(slug) {
+  const target = `${slug}.md`;
+  const walk = (dir) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return '';
+    }
+    for (const e of entries) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        const hit = walk(p);
+        if (hit) return hit;
+      } else if (e.isFile() && e.name === target) {
+        return path.relative(REPO_ROOT, p).split(path.sep).join('/');
+      }
+    }
+    return '';
+  };
+  return walk(path.join(REPO_ROOT, 'blog', 'posts'));
+}
+
 function meta_title(m) {
   return String(m.title || '').replace(/\s+/g, ' ').trim();
 }
@@ -576,9 +600,11 @@ async function main() {
     const slug = makeSlug(id, date);
     const rel = `${CONFIG.postsRel}/${slug}.md`;
     const abs = path.join(REPO_ROOT, rel);
-    if (fs.existsSync(abs)) {
+    const existingRel = findExistingPostFile(slug);
+    if (existingRel) {
       state.synced[id] = {
         slug,
+        path: existingRel,
         title: a.title,
         date,
         recovered: true,
@@ -676,6 +702,7 @@ async function main() {
     const a = d.article;
     state.synced[d.id] = {
       slug: d.slug,
+      path: d.rel,
       title: a.title,
       date: a.date,
       url: a.canonical,
@@ -687,7 +714,10 @@ async function main() {
   saveState(state);
 
   setOutput({ changed: 'true', new_count: String(doneList.length) });
-  for (const d of doneList) log(`文章：/posts/${d.slug}  ←  ${d.article.title}`);
+  for (const d of doneList) {
+    const urlPath = '/' + d.rel.replace(/^blog\//, '').replace(/\.md$/, '');
+    log(`文章：${urlPath}  ←  ${d.article.title}`);
+  }
   if (failed.length) {
     log(`注意：另有 ${failed.length} 篇抓取失败（下次再试）：${failed.map((f) => f.title).join(' / ')}`);
   }

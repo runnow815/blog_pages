@@ -221,6 +221,12 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var busy = false, pollTimer = null;
+  var URL_MAP = {}; // slug → 站点路由（从 main 分支文件树现算，兼容发布页改名/移动文件夹）
+
+  function encPath(p) { return String(p || '').split('/').map(encodeURIComponent).join('/'); }
+  function postHref(slug) {
+    return SITE + encPath(URL_MAP[slug] || ('/posts/' + slug));
+  }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function getToken() { try { return localStorage.getItem(K_TOKEN) || ''; } catch (e) { return ''; } }
@@ -288,7 +294,7 @@
     var ul = $('postList');
     if (!posts.length) { ul.innerHTML = '<li class="empty">还没有同步过公众号文章</li>'; return; }
     ul.innerHTML = posts.map(function (p) {
-      return '<li><span class="t">' + esc(p.title) + '</span><span class="d">' + esc(p.date || '') + '</span><a href="' + SITE + '/posts/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener">查看线上文章 ↗</a></li>';
+      return '<li><span class="t">' + esc(p.title) + '</span><span class="d">' + esc(p.date || '') + '</span><a href="' + postHref(p.slug) + '" target="_blank" rel="noopener">查看线上文章 ↗</a></li>';
     }).join('');
   }
 
@@ -298,7 +304,7 @@
     var files = (j && j.files) || [];
     for (var i = 0; i < files.length; i++) {
       var f = files[i];
-      var m = /^blog\/posts\/(wx-[^\/]+)\.md$/.exec(f.filename || '');
+      var m = /^blog\/posts\/(?:.+\/)?(wx-[^\/]+)\.md$/.exec(f.filename || '');
       if (!m) continue;
       var title = m[1];
       var patch = f.patch || '';
@@ -315,8 +321,13 @@
       var tr = await gh('/repos/' + OWNER + '/' + REPO + '/git/trees/' + BRANCH + '?recursive=1');
       if (tr.ok) {
         var tj = await tr.json();
-        var n = (tj.tree || []).filter(function (t) { return /^blog\/posts\/wx-[^\/]+\.md$/.test(t.path); }).length;
-        $('statPosts').textContent = n;
+        var found = (tj.tree || []).filter(function (t) { return /^blog\/posts\/(?:.+\/)?wx-[^\/]+\.md$/.test(t.path); });
+        $('statPosts').textContent = found.length;
+        URL_MAP = {};
+        found.forEach(function (t) {
+          var m = /\/(wx-[^\/]+)\.md$/.exec(t.path);
+          if (m) URL_MAP[m[1]] = '/' + t.path.slice(5).replace(/\.md$/, '');
+        });
       }
     } catch (e) { /* 忽略 */ }
 
@@ -362,8 +373,7 @@
             posts.push(ps[k]);
           }
         }
-        posts.sort(function (a, b) { return b.slug < a.slug ? -1 : 1; });
-        posts.reverse(); // 新提交在前
+        // commits 接口本身按时间倒序，最近提交里的新文章直接按出现顺序展示
         renderPosts(posts.slice(0, 12));
       }
     } catch (e) { $('postList').innerHTML = '<li class="empty">读取最近记录失败：' + esc(e.message || e) + '</li>'; }
@@ -474,16 +484,16 @@
       }
     } catch (e) {}
 
+    await loadSummary(); // 先刷新 URL_MAP 与最近列表，再拼文章链接
     if (fresh.length) {
       setBusy(false, 'ok', '已上线', '同步完成：新上线 ' + fresh.length + ' 篇',
         fresh.map(function (p) {
-          return '<a href="' + SITE + '/posts/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener">' + esc(p.title) + ' ↗</a>';
+          return '<a href="' + postHref(p.slug) + '" target="_blank" rel="noopener">' + esc(p.title) + ' ↗</a>';
         }).join(' · '));
     } else {
       setBusy(false, 'ok', '已完成', '同步完成：本次没有新文章，站点未改动',
         '工作流检查了合集，没有发现比基线更新的文章。');
     }
-    await loadSummary();
   }
 
   $('btnSync').addEventListener('click', triggerSync);
