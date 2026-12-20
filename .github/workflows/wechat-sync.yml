@@ -1,0 +1,92 @@
+# 公众号「朝码夕敲」→ 博客：检查新文章 → 写入 Markdown → 构建 → 部署 Pages
+# 触发方式：
+#   1) 博客页 wechat-sync.html 点「立即同步」→ repository_dispatch(wechat-sync)
+#   2) 修改 scripts/wechat-sync/sync.mjs 或本文件时自检一次（push）
+#   3) Actions 页面手动 workflow_dispatch
+name: WeChat Sync & Deploy
+
+on:
+  repository_dispatch:
+    types: [wechat-sync]
+  push:
+    paths:
+      - 'scripts/wechat-sync/sync.mjs'
+      - '.github/workflows/wechat-sync.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.run.outputs.changed }}
+      new_count: ${{ steps.run.outputs.new_count }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Check WeChat album for new posts
+        id: run
+        run: node scripts/wechat-sync/sync.mjs
+
+      - name: Commit and push new posts
+        if: steps.run.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A blog/posts blog/public/images scripts/wechat-sync/state.json
+          if git diff --cached --quiet; then
+            echo "没有可提交的改动"
+          else
+            git commit -m "post(wx): 同步公众号「朝码夕敲」文章 ${{ steps.run.outputs.new_count }} 篇"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+
+      - name: Setup Pages
+        if: steps.run.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        if: steps.run.outputs.changed == 'true'
+        run: npm ci
+
+      - name: Build with VitePress
+        if: steps.run.outputs.changed == 'true'
+        run: npm run build
+
+      - name: Upload artifact
+        if: steps.run.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: blog/.vitepress/dist
+
+  deploy:
+    if: needs.sync.outputs.changed == 'true'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: sync
+    runs-on: ubuntu-latest
+    name: Deploy
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

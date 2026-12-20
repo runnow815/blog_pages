@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "synced": {
+    "2247483678": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day1|六级和javaWeb",
+      "date": "2026-09-30",
+      "markedAt": "2026-12-20T07:49:15.659Z"
+    },
+    "2247483683": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day2|六级和javaWeb",
+      "date": "2026-09-30",
+      "markedAt": "2026-12-20T07:49:15.659Z"
+    },
+    "2247483688": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day3|六级和javaWeb",
+      "date": "2026-10-02",
+      "markedAt": "2026-12-20T07:49:15.659Z"
+    },
+    "2247483694": {
+      "skipped": true,
+      "baseline": true,
+      "title": "DAY5",
+      "date": "2026-10-04",
+      "markedAt": "2026-12-20T07:49:15.659Z"
+    },
+    "2247483699": {
+      "skipped": true,
+      "baseline": true,
+      "title": "DAY4",
+      "date": "2026-10-04",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483704": {
+      "skipped": true,
+      "baseline": true,
+      "title": "DAY6",
+      "date": "2026-10-06",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483709": {
+      "skipped": true,
+      "baseline": true,
+      "title": "DAY7 大二408,大三985",
+      "date": "2026-10-07",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483718": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day9 面向考研实习双开",
+      "date": "2026-10-09",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483725": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day10 面向考研实习双开",
+      "date": "2026-10-10",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483730": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day11 面向考研实习双开",
+      "date": "2026-10-12",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483735": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day12 面向考研实习双开",
+      "date": "2026-10-13",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483742": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day13 面向考研实习双开",
+      "date": "2026-10-14",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483748": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day14 面向考研实习双开",
+      "date": "2026-10-15",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483753": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day15 面向考研实习双开",
+      "date": "2026-10-16",
+      "markedAt": "2026-12-20T07:49:15.660Z"
+    },
+    "2247483758": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day16 面向考研实习双开",
+      "date": "2026-10-19",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483765": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day17,18 面向考研实习双开",
+      "date": "2026-10-21",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483770": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day19 面向考研实习双开",
+      "date": "2026-10-22",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483775": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day20 面向考研实习双开",
+      "date": "2026-10-23",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483780": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day21 22 面向考研实习双开",
+      "date": "2026-10-25",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483789": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day23 24 面向考研实习双开",
+      "date": "2026-10-27",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483794": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day25 面向考研实习双开",
+      "date": "2026-10-28",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483799": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day26 面向考研实习双开",
+      "date": "2026-10-29",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483809": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day27 28 面向考研实习双开",
+      "date": "2026-11-01",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483814": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day29 面向考研实习双开",
+      "date": "2026-11-01",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483819": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day30 面向考研实习双开",
+      "date": "2026-11-02",
+      "markedAt": "2026-12-20T07:49:15.661Z"
+    },
+    "2247483824": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day31｜mybatis连接池 · 计网IP",
+      "date": "2026-11-04",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483831": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day32｜mybatis动态 SQL 扩展 · 计网socket",
+      "date": "2026-11-04",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483836": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day32｜mybatis · 计网",
+      "date": "2026-11-05",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483841": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day33｜mybatis · 计网",
+      "date": "2026-11-07",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483847": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day34｜mybatis · 计网",
+      "date": "2026-11-07",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483852": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day35｜SSM整合· 计网",
+      "date": "2026-11-08",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483857": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day36｜SSM整合· 计网",
+      "date": "2026-11-09",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483863": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day37｜SSM整合· 计网",
+      "date": "2026-11-10",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483873": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day40｜SSM项目· 计网",
+      "date": "2026-11-14",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483878": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day41｜ 计网",
+      "date": "2026-11-15",
+      "markedAt": "2026-12-20T07:49:15.662Z"
+    },
+    "2247483883": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day42｜springboot· 计网",
+      "date": "2026-11-16",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483890": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day43｜springboot· 算法",
+      "date": "2026-11-18",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483896": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day44｜springboot· 算法",
+      "date": "2026-11-19",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483901": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day45｜springboot· 算法",
+      "date": "2026-11-20",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483906": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day46｜springboot· 算法",
+      "date": "2026-11-23",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483911": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day47｜springboot· 算法",
+      "date": "2026-11-24",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483916": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day48｜Linux· 算法",
+      "date": "2026-11-25",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483924": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day49｜Linux· 算法",
+      "date": "2026-11-26",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483929": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day50｜Linux· 算法",
+      "date": "2026-11-27",
+      "markedAt": "2026-12-20T07:49:15.663Z"
+    },
+    "2247483934": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day51｜Linux· 算法",
+      "date": "2026-11-28",
+      "markedAt": "2026-12-20T07:49:15.664Z"
+    },
+    "2247483939": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day52｜六级· 算法",
+      "date": "2026-11-29",
+      "markedAt": "2026-12-20T07:49:15.664Z"
+    },
+    "2247483945": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day53｜Linux· 算法",
+      "date": "2026-11-30",
+      "markedAt": "2026-12-20T07:49:15.664Z"
+    },
+    "2247483950": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day54｜Linux· 算法",
+      "date": "2026-12-01",
+      "markedAt": "2026-12-20T07:49:15.664Z"
+    },
+    "2247483955": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day55｜Linux· 算法",
+      "date": "2026-12-02",
+      "markedAt": "2026-12-20T07:49:15.664Z"
+    },
+    "2247483960": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day56｜Linux· 算法",
+      "date": "2026-12-05",
+      "markedAt": "2026-12-20T07:49:15.664Z"
+    },
+    "2247483965": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day57｜Linux· 算法",
+      "date": "2026-12-06",
+      "markedAt": "2026-12-20T07:49:15.664Z"
+    },
+    "2247483970": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day58｜Linux· 算法",
+      "date": "2026-12-07",
+      "markedAt": "2026-12-20T07:49:15.665Z"
+    },
+    "2247483975": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day59｜六级· 算法",
+      "date": "2026-12-08",
+      "markedAt": "2026-12-20T07:49:15.665Z"
+    },
+    "2247483980": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day60｜六级· 算法",
+      "date": "2026-12-09",
+      "markedAt": "2026-12-20T07:49:15.665Z"
+    },
+    "2247483985": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day61｜redis· 算法",
+      "date": "2026-12-14",
+      "markedAt": "2026-12-20T07:49:15.665Z"
+    },
+    "2247483990": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day62｜redis· 算法",
+      "date": "2026-12-15",
+      "markedAt": "2026-12-20T07:49:15.665Z"
+    },
+    "2247483998": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day63｜redis· 算法",
+      "date": "2026-12-16",
+      "markedAt": "2026-12-20T07:49:15.665Z"
+    },
+    "2247484003": {
+      "skipped": true,
+      "baseline": true,
+      "title": "Day64｜docker· 算法",
+      "date": "2026-12-17",
+      "markedAt": "2026-12-20T07:49:15.665Z"
+    },
+    "2247484008": {
+      "slug": "wx-20261219-4008",
+      "title": "Day65｜算法",
+      "date": "2026-12-19",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzY4OTMwMDMyOA==&mid=2247484008&idx=1&sn=f8f2b757cb8fee35eadce0eb203ada74&chksm=f2dc92d076ca804c844b98f99b8d7f2e6b232a3be2fc50c7c84a5591b1306ec3883e96f56e8c#rd",
+      "sourceUrl": "https://mp.weixin.qq.com/s?__biz=MzY4OTMwMDMyOA==&mid=2247484008&idx=1&sn=f8f2b757cb8fee35eadce0eb203ada74&chksm=f3d8f46fc4af7d791dfee0650d13d49ad8419881dc37ddbb318beee26d47314aa241358c8bc3#rd",
+      "syncedAt": "2026-12-20T07:43:37.308Z"
+    }
+  },
+  "baselineAt": "2026-12-20T07:49:15.665Z"
+}
