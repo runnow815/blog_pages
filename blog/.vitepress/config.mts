@@ -60,9 +60,7 @@ export default defineConfig({
             { text: 'Hello World：博客开篇', link: '/posts/hello-world' },
             { text: '夜间阅读：赛博朋克霓虹风配色实践', link: '/posts/dark-tech-night' },
             { text: '样式与写作说明书', link: '/posts/style-guide' },
-            { text: '测试能否上传文章', link: '/posts/test' },
-            { text: '第一次博客', link: '/posts/first-post' },
-            { text: 'style', link: '/posts/my-post' }
+            { text: '第一次博客', link: '/posts/first-post' }
           ]
         }
       ]

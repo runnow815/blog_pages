@@ -5,9 +5,12 @@
 export default createContentLoader('posts/*.md', {
   excerpt: true,
   transform(data) {
-    return data.sort(
-      (a, b) =>
-        +new Date(b.frontmatter.date as string) - +new Date(a.frontmatter.date as string)
-    )
+    // 排除列表页自身（posts/index.md），它没有 date，且不应作为文章卡片展示
+    return data
+      .filter((post) => post.url !== '/posts/')
+      .sort(
+        (a, b) =>
+          +new Date(b.frontmatter.date as string) - +new Date(a.frontmatter.date as string)
+      )
   }
 })
