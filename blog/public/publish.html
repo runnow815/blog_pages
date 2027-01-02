@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>发布文章 · runnow815.dev</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
 <style>
   :root{
     --bg:#06010f; --bg-alt:#0a0418; --bg-soft:#120826; --bg-elv:#1a0d33;
@@ -237,6 +238,13 @@
   .md img{max-width:100%;border-radius:8px}
   .md .vp-container{margin:.8em 0;padding:8px 12px;border:1px solid rgba(0,229,255,.35);border-left:3px solid var(--neon-blue);border-radius:6px;background:rgba(0,229,255,.06);color:var(--text-2);font-size:13px}
   .md .vp-more{color:var(--text-3);font-size:12px;text-align:center;letter-spacing:1px;margin:1em 0;user-select:none}
+  /* 数学公式（KaTeX 渲染，样式来自 vendor/katex/katex.min.css） */
+  .md .katex{font-size:1.06em}
+  .md .katex-display{display:block;margin:.9em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+  .md .md-math{margin:.9em 0;overflow-x:auto;overflow-y:hidden}
+  .md .md-math .katex-display{margin:0}
+  .md .md-math-err{display:inline-block;max-width:100%;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--neon-pink);background:rgba(255,45,149,.08);border:1px solid rgba(255,45,149,.35);border-radius:6px;padding:2px 7px;white-space:pre-wrap;word-break:break-all;vertical-align:middle}
+  .md .md-math .md-math-err{display:block;padding:8px 10px}
   .preview-empty{color:var(--text-3);font-size:13px;padding:20px 0}
 
   footer.tip{padding:8px 20px;border-top:1px solid var(--border);color:var(--text-3);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;background:rgba(10,4,24,.7)}
@@ -465,7 +473,7 @@
 
 ## 正文从这开始
 
-写 Markdown 就行。标题、**加粗**、`行内代码`、代码块、列表、引用、表格都支持预览。"></textarea>
+写 Markdown 就行。标题、**加粗**、`行内代码`、代码块、列表、引用、表格、数学公式（$...$ / $$...$$）都支持预览。"></textarea>
 
       <div class="publish-bar">
         <button class="btn publish" id="publishBtn" type="button">一键发布</button>
@@ -497,6 +505,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="vendor/katex/katex.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1693,14 +1702,33 @@
     if (/^(https?:|\/|#|\.\/|\.\.\/|mailto:)/i.test(u)) return esc(u);
     return '#';
   }
+  // 数学公式渲染（KaTeX；未加载或语法错误时按源码显示并给出提示）
+  function renderTex(tex, display) {
+    var k = window.katex;
+    if (k && typeof k.renderToString === 'function') {
+      try {
+        return k.renderToString(tex, { displayMode: !!display, throwOnError: true, strict: 'ignore' });
+      } catch (e) {
+        var msg = e && e.message ? e.message : '公式语法错误';
+        return '<code class="md-math-err" title="' + escAttr(msg) + '">' + esc(tex) + '</code>';
+      }
+    }
+    return '<code class="md-math-err" title="KaTeX 未加载，公式按源码显示">' + esc(tex) + '</code>';
+  }
   function inline(text) {
-    var s = esc(text);
+    var stash = [];
+    function keep(html) { stash.push(html); return '\u0000' + (stash.length - 1) + '\u0000'; }
+    var s = String(text);
     // 行内代码先抽出，防止内部被再解析
-    var codes = [];
-    s = s.replace(/`([^`]+)`/g, function (m, c) {
-      codes.push('<code>' + c + '</code>');
-      return '\u0000' + (codes.length - 1) + '\u0000';
+    s = s.replace(/`([^`]+)`/g, function (m, c) { return keep('<code>' + esc(c) + '</code>'); });
+    // 行内公式 $...$：$ 内侧不能留空格（避免把「$5 和 $10」误当公式）；\$ 为转义美元符
+    s = s.replace(/(^|[^\\$])\$(?!\$)([^$\n]+?)\$(?!\$)/g, function (m, pre, tex) {
+      if (/^\s|\s$/.test(tex)) return m;
+      return pre + keep(renderTex(tex, false));
     });
+    s = esc(s);
+    // 转义美元符 \$ → $
+    s = s.replace(/\\\$/g, '$');
     // 图片
     s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, function (m, alt, url, t) {
       return '<img alt="' + alt + '" src="' + safeUrl(url.replace(/&amp;/g, '&')) + '"' + (t ? ' title="' + t + '"' : '') + '>';
@@ -1714,8 +1742,8 @@
     s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
     s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-    // 还原行内代码
-    s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return codes[Number(i)]; });
+    // 还原行内代码与公式
+    s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return stash[Number(i)]; });
     return s;
   }
   function isTableSep(line) {
@@ -1728,7 +1756,7 @@
     return t.split('|').map(function (c) { return c.trim(); });
   }
   function startsBlock(line) {
-    return /^```/.test(line) || /^#{1,6}\s/.test(line) || /^\s*>/.test(line) ||
+    return /^```/.test(line) || /^\s*\$\$/.test(line) || /^#{1,6}\s/.test(line) || /^\s*>/.test(line) ||
       /^\s*([-*+]|\d+\.)\s+/.test(line) || /^\s*(---|\*\*\*|___)\s*$/.test(line) ||
       /^:::/.test(line) || /^\s*<!--/.test(line);
   }
@@ -1958,6 +1986,31 @@
         var rawCode = code.join('\n');
         html += '<pre' + (lang ? ' data-lang="' + esc(lang) + '"' : '') + '><code>' + highlightCode(rawCode, lang) + '</code></pre>';
         continue;
+      }
+
+      // 块级公式 $$...$$（独占行最稳；单行 $$...$$ 或跨多行到下一个 $$ 结束）
+      if (/^\s*\$\$/.test(line)) {
+        var oneLine = line.match(/^\s*\$\$([\s\S]+?)\$\$\s*$/);
+        if (oneLine && oneLine[1].trim()) {
+          html += '<div class="md-math">' + renderTex(oneLine[1].trim(), true) + '</div>';
+          i++; continue;
+        }
+        var texLines = [];
+        var restFirst = line.replace(/^\s*\$\$/, '');
+        if (restFirst.trim()) texLines.push(restFirst);
+        var j2 = i + 1, closeTail = '', closedTex = false;
+        while (j2 < lines.length) {
+          var lj = lines[j2];
+          if (/^\s*\$\$\s*$/.test(lj)) { closedTex = true; break; }
+          if (/\$\$\s*$/.test(lj)) { closeTail = lj.replace(/\$\$\s*$/, ''); closedTex = true; break; }
+          texLines.push(lj); j2++;
+        }
+        if (closedTex) {
+          if (closeTail.trim()) texLines.push(closeTail);
+          html += '<div class="md-math">' + renderTex(texLines.join('\n').trim(), true) + '</div>';
+          i = j2 + 1; continue;
+        }
+        // 未闭合：不当作公式，留给后面的普通段落处理
       }
 
       // 注释 / more 分隔

@@ -449,3 +449,39 @@ h4 {
   border-top: 1px solid transparent;
   border-image: linear-gradient(90deg, transparent, rgba(255, 45, 149, 0.6), rgba(0, 229, 255, 0.6), transparent) 1;
 }
+
+/* ============ 数学公式（MathJax SVG，构建时渲染） ============ */
+
+/* 行内公式：跟随正文字号，不做额外装饰 */
+.vp-doc mjx-container {
+  font-size: 1em;
+}
+
+/* 块级公式：过长时可横向滚动，避免在手机上把页面撑破 */
+.vp-doc mjx-container[display='true'] {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 2px;
+  margin: 1.1em 0;
+  -webkit-overflow-scrolling: touch;
+}
+.vp-doc mjx-container[display='true'] > svg {
+  display: block;
+  margin: 0 auto;
+}
+
+/* 表格单元格里的公式字号略收一点，防止撑高行 */
+.vp-doc td mjx-container,
+.vp-doc th mjx-container {
+  font-size: 0.95em;
+}
+
+/* 块级公式横向滚动条：压暗一点，避免在暗色页面上突兀 */
+.vp-doc mjx-container[display='true']::-webkit-scrollbar {
+  height: 6px;
+}
+.vp-doc mjx-container[display='true']::-webkit-scrollbar-thumb {
+  background: rgba(181, 55, 242, 0.45);
+  border-radius: 3px;
+}

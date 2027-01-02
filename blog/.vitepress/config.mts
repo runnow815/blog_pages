@@ -115,6 +115,8 @@ export default defineConfig({
 
   markdown: {
     lineNumbers: true,
+    // 数学公式：$...$ 行内 / $$...$$ 块级（由 markdown-it-mathjax3 在构建时渲染成 SVG）
+    math: true,
     // Shiki 代码高亮主题（暗色，与 one-dark 配色协调）
     theme: 'one-dark-pro'
   },
