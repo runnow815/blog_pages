@@ -18,6 +18,7 @@
     "@types/node": "^26.4.1",
     "katex": "^0.19.8",
     "markdown-it-mathjax3": "^4.3.2",
+    "markdown-it-sup": "^2.0.0",
     "vitepress": "1.6.4",
     "vue": "^3.5.13"
   }

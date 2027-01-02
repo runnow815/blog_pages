@@ -239,6 +239,7 @@
   .md .vp-container{margin:.8em 0;padding:8px 12px;border:1px solid rgba(0,229,255,.35);border-left:3px solid var(--neon-blue);border-radius:6px;background:rgba(0,229,255,.06);color:var(--text-2);font-size:13px}
   .md .vp-more{color:var(--text-3);font-size:12px;text-align:center;letter-spacing:1px;margin:1em 0;user-select:none}
   /* 数学公式（KaTeX 渲染，样式来自 vendor/katex/katex.min.css） */
+  .md sup{font-size:.75em;line-height:0;vertical-align:super}
   .md .katex{font-size:1.06em}
   .md .katex-display{display:block;margin:.9em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
   .md .md-math{margin:.9em 0;overflow-x:auto;overflow-y:hidden}
@@ -1742,6 +1743,8 @@
     s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
     s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+    // 上标 ^...^（Typora 风格；内容不能含空格，与正式站 markdown-it-sup 规则一致，如 10^6^）
+    s = s.replace(/\^([^\s^]+)\^/g, '<sup>$1</sup>');
     // 还原行内代码与公式
     s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return stash[Number(i)]; });
     return s;

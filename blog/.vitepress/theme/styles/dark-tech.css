@@ -485,3 +485,10 @@ h4 {
   background: rgba(181, 55, 242, 0.45);
   border-radius: 3px;
 }
+
+/* 上标（^...^，markdown-it-sup，与发布页预览一致） */
+.vp-doc sup {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: super;
+}

@@ -2,6 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
+// @ts-expect-error markdown-it-sup 不自带类型声明
+import sup from 'markdown-it-sup'
 
 // GitHub Actions 中构建时使用仓库子路径（项目站点）；本地开发与自定义域名使用根路径
 // base 自动取自 CI 环境变量 GITHUB_REPOSITORY（值为 owner/repo），
@@ -117,6 +119,10 @@ export default defineConfig({
     lineNumbers: true,
     // 数学公式：$...$ 行内 / $$...$$ 块级（由 markdown-it-mathjax3 在构建时渲染成 SVG）
     math: true,
+    // 上标：^...^（Typora 风格，内容不含空格，如 10^6^ → 10⁶；与发布页预览一致）
+    config(md) {
+      md.use(sup)
+    },
     // Shiki 代码高亮主题（暗色，与 one-dark 配色协调）
     theme: 'one-dark-pro'
   },
